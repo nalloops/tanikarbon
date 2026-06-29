@@ -50,6 +50,7 @@ interface DataState {
   lands: Land[];
   transactions: Transaction[];
   certificates: Certificate[];
+  verificationLogs: VerificationLog[];
   auditLogs: AuditLog[];
   _hasHydrated: boolean;
 

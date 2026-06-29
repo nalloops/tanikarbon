@@ -21,6 +21,7 @@ export default function PetaniDashboardLayout({ children }: { children: React.Re
   const router = useRouter();
   const pathname = usePathname();
   const { currentUser, isAuthenticated, logout, _hasHydrated } = useAuthStore();
+  const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => { setMounted(true); }, []);

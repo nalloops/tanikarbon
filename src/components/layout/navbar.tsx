@@ -83,8 +83,8 @@ export function Navbar() {
             ) : (
               <>
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-1.5 border-green-200 text-green-700 hover:bg-emerald-800 hover:text-white transition-colors">
+                  <DropdownMenuTrigger>
+                    <Button variant="outline" size="sm" className="gap-1.5 border-green-200 text-green-700 hover:bg-green-50">
                       Daftar <ChevronDown className="w-3.5 h-3.5" />
                     </Button>
                   </DropdownMenuTrigger>

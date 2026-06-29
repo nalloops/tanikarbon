@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Activity, CheckCircle2, CircleDashed, ArrowRight } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuthStore } from '@/lib/auth-store';
@@ -60,7 +61,7 @@ export default function PetaniMRVPage() {
                   </div>
                   <div className="text-right">
                     <span className="text-sm text-gray-500">Status Validasi</span>
-                    <p className="font-bold text-green-700">Tahap {land.verification_status === 'menunggu' ? '2' : '3'} dari 5</p>
+                    <p className="font-bold text-green-700">Tahap {land.verification_status === 'pending' ? '2 (MRV)' : '1 (Verifikasi Lahan)'}/5</p>
                   </div>
                 </div>
               </CardHeader>

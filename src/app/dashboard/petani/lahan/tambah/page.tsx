@@ -47,8 +47,14 @@ export default function TambahLahanPage() {
       gps_lng: Number(formData.gpsLng) || 0,
       area: Number(formData.area),
       commodity: formData.commodity,
+      method: "Organik", // Default method or can be added to form later
       carbon_estimation: Number(formData.area) * 1.5, // 1.5 ton per hektar contoh perhitungan kasar
       price_per_tco2e: 150000,
+      sustainability_score: 0,
+      trust_score: 0,
+      verification_status: 'pending',
+      mrv_status: 'belum_dimulai',
+      created_at: new Date().toISOString(),
     });
 
     toast.success('Lahan Berhasil Didaftarkan!', {
