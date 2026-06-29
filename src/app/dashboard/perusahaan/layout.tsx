@@ -1,0 +1,85 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
+import { Leaf, LayoutDashboard, Calculator, ShoppingCart, Receipt, Award, FileBarChart, Building2, LogOut, Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
+import { useAuthStore } from "@/lib/auth-store";
+
+const MENU = [
+  { label: "Ringkasan", href: "/dashboard/perusahaan", icon: LayoutDashboard },
+  { label: "Kalkulator Emisi", href: "/dashboard/perusahaan/emisi", icon: Calculator },
+  { label: "Marketplace", href: "/dashboard/perusahaan/marketplace", icon: ShoppingCart },
+  { label: "Transaksi", href: "/dashboard/perusahaan/transaksi", icon: Receipt },
+  { label: "Sertifikat", href: "/dashboard/perusahaan/sertifikat", icon: Award },
+  { label: "ESG Report", href: "/dashboard/perusahaan/esg", icon: FileBarChart },
+  { label: "Profil", href: "/dashboard/perusahaan/profil", icon: Building2 },
+];
+
+export default function PerusahaanLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { currentUser, isAuthenticated, logout } = useAuthStore();
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => {
+    if (!mounted) return;
+    if (!isAuthenticated || !currentUser) { router.push("/masuk"); return; }
+    if (currentUser.role !== "perusahaan") { router.push("/akses-ditolak"); return; }
+    if (currentUser.status !== "verified") { router.push("/masuk"); return; }
+    if (currentUser.first_login) { router.push("/ganti-password"); return; }
+  }, [mounted, isAuthenticated, currentUser, router]);
+
+  if (!mounted || !isAuthenticated || !currentUser || currentUser.role !== "perusahaan") return null;
+
+  const handleLogout = () => { logout(); router.push("/"); };
+  const company = currentUser.name;
+
+  const SidebarContent = ({ onNav }: { onNav?: () => void }) => (
+    <div className="flex flex-col h-full">
+      <div className="p-5 border-b border-gray-100">
+        <Link href="/" className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center"><Leaf className="w-4 h-4 text-white" /></div>
+          <span className="text-lg font-bold text-gray-900">Tani<span className="text-green-600">Karbon</span></span>
+        </Link>
+      </div>
+      <nav className="flex-1 p-3 space-y-1">
+        {MENU.map((item) => {
+          const active = pathname === item.href;
+          return (
+            <Link key={item.href} href={item.href} onClick={onNav} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${active ? "bg-blue-50 text-blue-700" : "text-gray-600 hover:bg-gray-50"}`}>
+              <item.icon className={`w-5 h-5 ${active ? "text-blue-600" : "text-gray-400"}`} />{item.label}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="p-3 border-t"><button onClick={handleLogout} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 w-full"><LogOut className="w-5 h-5" />Keluar</button></div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-gray-100 shadow-sm"><SidebarContent /></aside>
+      <div className="flex-1 lg:pl-64">
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-gray-100 px-4 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild className="lg:hidden"><Button variant="ghost" size="icon"><Menu className="w-5 h-5" /></Button></SheetTrigger>
+              <SheetContent side="left" className="w-64 p-0"><SheetTitle className="sr-only">Menu</SheetTitle><SidebarContent onNav={() => setOpen(false)} /></SheetContent>
+            </Sheet>
+            <h1 className="text-lg font-semibold text-gray-900">Dashboard Perusahaan</h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-sm font-semibold text-blue-700">{company.charAt(0)}</div>
+            <span className="text-sm font-medium text-gray-700 hidden sm:block">{company}</span>
+          </div>
+        </header>
+        <main className="p-4 lg:p-8">{children}</main>
+      </div>
+    </div>
+  );
+}

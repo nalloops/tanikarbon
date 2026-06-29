@@ -1,6 +1,47 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { User, Farmer, Company, Land, Transaction, CertificateClaim } from '@/types';
+import { supabase } from '@/lib/supabase';
+import { StateStorage, createJSONStorage } from 'zustand/middleware';
+
+// Custom Storage Engine untuk Zustand Persist (menggunakan Supabase)
+const supabaseStorage: StateStorage = {
+  getItem: async (name): Promise<string | null> => {
+    try {
+      const { data, error } = await supabase
+        .from('tanikarbon_state')
+        .select('state')
+        .eq('id', 1)
+        .single();
+      
+      if (error || !data) return null;
+      return JSON.stringify(data.state);
+    } catch (err) {
+      console.error("Error reading from Supabase", err);
+      return null;
+    }
+  },
+  setItem: async (name, value): Promise<void> => {
+    try {
+      await supabase
+        .from('tanikarbon_state')
+        .update({ state: JSON.parse(value) })
+        .eq('id', 1);
+    } catch (err) {
+      console.error("Error writing to Supabase", err);
+    }
+  },
+  removeItem: async (name): Promise<void> => {
+    try {
+      await supabase
+        .from('tanikarbon_state')
+        .update({ state: {} })
+        .eq('id', 1);
+    } catch (err) {
+      console.error("Error removing from Supabase", err);
+    }
+  }
+};
 
 // Data dummy awal
 const initialAdmin: User = {
@@ -182,6 +223,7 @@ export const useDataStore = create<DataState>()(
     }),
     {
       name: 'tanikarbon-db',
+      storage: createJSONStorage(() => supabaseStorage),
     }
   )
 );

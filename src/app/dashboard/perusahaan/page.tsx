@@ -1,152 +1,102 @@
-'use client';
+"use client";
 
-import { Building2, ArrowRight, ShieldCheck, Target, TreePine, Sparkles, MapPin, BarChart3, TrendingUp } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { useAuthStore } from '@/store/useAuthStore';
-import { useDataStore } from '@/store/useDataStore';
-import { ErrorBoundary } from '@/components/ui/error-boundary';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { Factory, Target, Leaf, AlertTriangle, Calculator, Search, Download } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { useAuthStore } from "@/lib/auth-store";
+import { useDataStore } from "@/lib/data-store";
+import { formatRupiah, formatCO2, formatTanggalPendek, getStatusColor, translateStatus, formatPercentage } from "@/lib/utils";
+import { EMISSION_VS_OFFSET_DATA } from "@/lib/mock-data";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import Link from "next/link";
 
 export default function PerusahaanDashboardPage() {
-  const { user } = useAuthStore();
-  const { companies, transactions, lands } = useDataStore();
   const router = useRouter();
-
-  const companyData = companies?.find(c => c?.user_id === user?.id);
-  
-  const myTransactions = transactions?.filter(tx => tx?.company_id === user?.id) || [];
-  const completedTx = myTransactions?.filter(tx => tx?.status === 'selesai') || [];
-
-  const totalOffset = completedTx?.reduce((acc, curr) => acc + (curr?.carbon_volume || 0), 0) || 0;
-  const targetEmission = companyData?.baseline_emission || 1000;
-  const currentEmission = 800;
-  const defisitEmisi = Math.max(0, currentEmission - totalOffset);
-  const offsetPercentage = Math.min(100, Math.round((totalOffset / currentEmission) * 100)) || 0;
-
-  const aiRecommendations = lands
-    ?.filter(l => l?.verification_status === 'terverifikasi')
-    ?.sort((a, b) => (b?.sustainability_score || 0) - (a?.sustainability_score || 0))
-    ?.slice(0, 2) || [];
-
-  const dummyAI = [
-    { id: 'ai-1', name: 'Gambut Restorasi Kalteng', location: 'Palangkaraya', area: 50, carbon_estimation: 1500, price_per_tco2e: 200000, sustainability_score: 98, commodity: 'Konservasi' },
-    { id: 'ai-2', name: 'Agroforestri Bali', location: 'Gianyar', area: 3.5, carbon_estimation: 180, price_per_tco2e: 175000, sustainability_score: 96, commodity: 'Bambu' }
-  ];
-
-  const displayRecs = aiRecommendations.length > 0 ? aiRecommendations : dummyAI;
+  const { currentUser } = useAuthStore();
+  const { companies, transactions, certificates } = useDataStore();
+  const company = companies.find(c => c.user_id === currentUser?.id);
+  const myTx = company ? transactions.filter(t => t.company_id === company.id) : [];
+  const completedTx = myTx.filter(t => t.status === "completed");
+  const totalOffset = completedTx.reduce((s, t) => s + t.carbon_volume, 0);
+  const baseline = company?.baseline_emission || 0;
+  const deficit = Math.max(0, baseline - totalOffset);
+  const progress = baseline > 0 ? Math.min(100, (totalOffset / baseline) * 100) : 0;
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Ringkasan & AI ESG</h1>
-          <p className="text-gray-500">Pantau portofolio kredit karbon dan dapatkan rekomendasi keberlanjutan berbasis AI.</p>
-        </div>
-        <Link href="/dashboard/perusahaan/kalkulator">
-          <Button className="bg-gray-900 hover:bg-gray-800 text-white">
-            <Target className="mr-2 h-4 w-4" /> Hitung Ulang Emisi
-          </Button>
-        </Link>
+    <div className="space-y-6">
+      <Card className="bg-gradient-to-r from-blue-600 to-indigo-700 border-0 text-white">
+        <CardContent className="p-6">
+          <h2 className="text-2xl font-bold">Selamat datang! 👋</h2>
+          <p className="text-blue-100 mt-1">{company?.company_name || currentUser?.name} • {company?.sector}</p>
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { title: "Total Emisi", value: formatCO2(baseline), icon: Factory, color: "text-red-600 bg-red-100" },
+          { title: "Progress Net-Zero", value: formatPercentage(progress), icon: Target, color: "text-blue-600 bg-blue-100" },
+          { title: "Total Offset", value: formatCO2(totalOffset), icon: Leaf, color: "text-green-600 bg-green-100" },
+          { title: "Defisit Tersisa", value: formatCO2(deficit), icon: AlertTriangle, color: "text-amber-600 bg-amber-100" },
+        ].map(s => (
+          <Card key={s.title} className="border-gray-100"><CardContent className="p-5">
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${s.color}`}><s.icon className="w-5 h-5" /></div>
+            <p className="text-sm text-gray-500">{s.title}</p><p className="text-xl font-bold text-gray-900 mt-1">{s.value}</p>
+          </CardContent></Card>
+        ))}
       </div>
 
-      <ErrorBoundary>
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Total Kredit Dimiliki</CardTitle></CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-gray-900">{totalOffset} tCO2e</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Transaksi Aktif</CardTitle></CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-gray-900">{completedTx?.length ?? 0} Transaksi</div>
-              <p className="text-xs text-gray-500 mt-1">Pembelian karbon berhasil diselesaikan.</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Skor ESG Perusahaan</CardTitle></CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-green-600">A+</div>
-            </CardContent>
-          </Card>
-        </div>
-      </ErrorBoundary>
+      <Card className="border-gray-100">
+        <CardHeader><CardTitle className="text-lg">Progress Target Net-Zero</CardTitle></CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between text-sm mb-2"><span className="text-gray-500">Offset / Emisi Dasar</span><span className="font-semibold">{formatCO2(totalOffset)} / {formatCO2(baseline)}</span></div>
+          <Progress value={progress} className="h-3" />
+          <p className="text-xs text-gray-500 mt-2">{formatPercentage(progress)} tercapai menuju target net-zero</p>
+        </CardContent>
+      </Card>
 
-      <div className="grid gap-6 md:grid-cols-3">
-        <Card className="col-span-3 md:col-span-2">
-          <CardHeader>
-            <CardTitle>Progres Kompensasi (Offset) Emisi</CardTitle>
-            <CardDescription>Perbandingan antara total emisi yang dihasilkan dengan kredit karbon yang telah dibeli.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-               <div className="flex justify-between items-end">
-                 <div>
-                   <p className="text-sm font-medium text-gray-500 mb-1">Total Emisi Anda</p>
-                   <p className="text-2xl font-bold text-gray-900">{currentEmission} tCO2e</p>
-                 </div>
-                 <div className="text-right">
-                   <p className="text-sm font-medium text-green-600 mb-1">Telah Di-offset</p>
-                   <p className="text-2xl font-bold text-green-700">{totalOffset} tCO2e</p>
-                 </div>
-               </div>
-               
-               {/* Progress Bar CSS */}
-               <div className="relative h-6 w-full bg-red-100 rounded-full overflow-hidden flex">
-                  <div className="h-full bg-green-500 transition-all duration-1000 ease-out flex items-center justify-center text-xs text-white font-bold" style={{ width: `${offsetPercentage}%` }}>
-                    {offsetPercentage > 5 && `${offsetPercentage}%`}
-                  </div>
-               </div>
+      <Card className="border-gray-100">
+        <CardHeader><CardTitle className="text-lg">Emisi vs Offset</CardTitle></CardHeader>
+        <CardContent><div className="h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={EMISSION_VS_OFFSET_DATA}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+              <YAxis tick={{ fontSize: 12 }} />
+              <Tooltip />
+              <Legend />
+              <Line type="monotone" dataKey="value" name="Emisi (tCO₂e)" stroke="#EF4444" strokeWidth={2} dot={{ r: 4 }} />
+              <Line type="monotone" dataKey="value2" name="Offset (tCO₂e)" stroke="#16A34A" strokeWidth={2} dot={{ r: 4 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div></CardContent>
+      </Card>
 
-               <div className="flex justify-between items-center p-4 bg-gray-50 rounded-lg border">
-                 <div className="flex items-center gap-3">
-                   <div className="h-10 w-10 bg-red-100 text-red-600 rounded-full flex items-center justify-center">
-                     <Building2 className="h-5 w-5" />
-                   </div>
-                   <div>
-                     <p className="text-sm font-medium text-gray-900">Defisit Emisi Tersisa</p>
-                     <p className="text-xs text-gray-500">Anda perlu membeli kredit karbon untuk menutupi ini.</p>
-                   </div>
-                 </div>
-                 <div className="text-xl font-bold text-red-600">{defisitEmisi} tCO2e</div>
-               </div>
-            </div>
-          </CardContent>
-          <CardFooter className="bg-gray-50/50 border-t pt-4">
-             <Button className="w-full bg-green-600 hover:bg-green-700" onClick={() => router.push('/marketplace')}>
-               Beli Offset Karbon Sekarang <ArrowRight className="h-4 w-4 ml-2" />
-             </Button>
-          </CardFooter>
-        </Card>
+      <Card className="border-gray-100">
+        <CardHeader><CardTitle className="text-lg">Pembelian Terbaru</CardTitle></CardHeader>
+        <CardContent>{myTx.length === 0 ? (
+          <div className="py-8 text-center text-gray-500"><p className="text-sm">Belum ada pembelian kredit karbon</p></div>
+        ) : (
+          <div className="overflow-x-auto"><table className="w-full text-sm">
+            <thead><tr className="border-b text-left text-gray-500"><th className="pb-3 font-medium">Tanggal</th><th className="pb-3 font-medium">Lahan</th><th className="pb-3 font-medium">Petani</th><th className="pb-3 font-medium text-right">Volume</th><th className="pb-3 font-medium text-right">Jumlah</th><th className="pb-3 font-medium text-center">Status</th></tr></thead>
+            <tbody>{myTx.slice(0, 5).map(t => (
+              <tr key={t.id} className="border-b last:border-0">
+                <td className="py-3 text-gray-600">{formatTanggalPendek(t.created_at)}</td><td className="py-3 font-medium">{t.land_name}</td><td className="py-3 text-gray-600">{t.farmer_name}</td>
+                <td className="py-3 text-right">{formatCO2(t.carbon_volume)}</td><td className="py-3 text-right font-medium">{formatRupiah(t.amount)}</td>
+                <td className="py-3 text-center"><Badge className={`${getStatusColor(t.status)} text-xs`}>{translateStatus(t.status)}</Badge></td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+        )}</CardContent>
+      </Card>
 
-        {/* AI Recommendations */}
-        <div className="col-span-3 md:col-span-1 space-y-4">
-           <h3 className="text-lg font-bold text-gray-900 flex items-center">
-             <Sparkles className="w-5 h-5 text-yellow-500 mr-2" /> Rekomendasi AI Lahan
-           </h3>
-           {displayRecs.map((rec: any, idx) => (
-             <Card key={rec.id} className="border-green-100 bg-white hover:shadow-md transition-shadow relative overflow-hidden">
-               <div className="absolute top-0 right-0 bg-green-100 text-green-800 text-[10px] font-bold px-2 py-1 rounded-bl-lg">
-                 95% MATCH
-               </div>
-               <CardContent className="p-4 pt-6">
-                 <h4 className="font-bold text-gray-900 text-sm mb-1">{rec.name}</h4>
-                 <div className="flex justify-between items-center mt-3 mb-2">
-                   <Badge variant="outline" className="text-xs bg-gray-50 text-gray-600"><MapPin className="w-3 h-3 mr-1"/> {rec.location.split(',')[0]}</Badge>
-                   <span className="text-xs font-bold text-green-700">{rec.carbon_estimation} tCO2e</span>
-                 </div>
-                 <p className="text-xs text-gray-500 mb-3">Lahan ini sangat cocok dengan profil emisi dan nilai ESG perusahaan Anda.</p>
-                 <Button size="sm" className="w-full text-xs h-8" variant="outline" onClick={() => router.push('/marketplace')}>
-                   Lihat di Marketplace
-                 </Button>
-               </CardContent>
-             </Card>
-           ))}
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Link href="/dashboard/perusahaan/emisi"><Button variant="outline" className="w-full h-auto py-4 gap-2"><Calculator className="w-5 h-5 text-blue-600" />Hitung Emisi</Button></Link>
+        <Link href="/dashboard/perusahaan/marketplace"><Button variant="outline" className="w-full h-auto py-4 gap-2"><Search className="w-5 h-5 text-green-600" />Cari Kredit Karbon</Button></Link>
+        <Button variant="outline" className="h-auto py-4 gap-2" onClick={() => toast.success("Laporan berhasil diunduh (simulasi)")}><Download className="w-5 h-5 text-purple-600" />Unduh Laporan</Button>
       </div>
     </div>
   );
