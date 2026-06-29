@@ -83,11 +83,11 @@ export function Navbar() {
             ) : (
               <>
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
+                  <DropdownMenuTrigger render={
                     <Button variant="outline" size="sm" className="gap-1.5 border-green-200 text-green-700 hover:bg-green-50">
                       Daftar <ChevronDown className="w-3.5 h-3.5" />
                     </Button>
-                  </DropdownMenuTrigger>
+                  } />
                   <DropdownMenuContent align="end" className="w-48">
                     <DropdownMenuItem onClick={() => router.push("/daftar/petani")} className="gap-2 cursor-pointer">
                       <Sprout className="w-4 h-4 text-green-600" /> Daftar sebagai Petani
@@ -108,9 +108,11 @@ export function Navbar() {
 
           {/* Mobile Menu */}
           <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild className="lg:hidden">
-              <Button variant="ghost" size="icon"><Menu className="w-5 h-5" /></Button>
-            </SheetTrigger>
+            <SheetTrigger render={
+              <Button variant="ghost" size="icon" className="lg:hidden text-gray-700">
+                <Menu className="w-6 h-6" />
+              </Button>
+            } />
             <SheetContent side="right" className="w-72 p-0">
               <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
               <div className="flex flex-col h-full">

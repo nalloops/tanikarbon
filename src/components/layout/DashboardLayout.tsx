@@ -118,12 +118,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <header className="md:hidden h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4">
           <div className="flex items-center gap-3">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-              <SheetTrigger asChild>
+              <SheetTrigger render={
                 <Button variant="ghost" size="icon" className="-ml-2">
                   <Menu className="h-6 w-6 text-gray-700" />
                   <span className="sr-only">Buka Menu</span>
                 </Button>
-              </SheetTrigger>
+              } />
               <SheetContent side="left" className="w-72 p-0 flex flex-col">
                 <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
                 <SheetDescription className="sr-only">Menu navigasi Dasbor</SheetDescription>

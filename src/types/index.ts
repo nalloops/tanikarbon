@@ -46,6 +46,8 @@ export interface Land {
   price_per_tco2e?: number;
   sustainability_score: number;
   verification_status: 'menunggu' | 'terverifikasi' | 'ditolak';
+  mrv_status?: 'unverified' | 'pending' | 'in_progress' | 'verified' | 'failed';
+  trust_score?: number;
   created_at: string;
 }
 

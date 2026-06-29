@@ -12,7 +12,7 @@ import { toast } from "sonner";
 export default function MRVPage() {
   const { lands } = useDataStore();
 
-  const statusCount = { pending: lands.filter(l => l.mrv_status === "pending").length, in_progress: lands.filter(l => l.mrv_status === "in_progress").length, verified: lands.filter(l => l.mrv_status === "verified").length, failed: lands.filter(l => l.mrv_status === "failed").length };
+  const statusCount = { pending: lands.filter(l => l.mrv_status === "belum_dimulai").length, in_progress: lands.filter(l => l.mrv_status === "sedang_berjalan").length, verified: lands.filter(l => l.mrv_status === "selesai").length, failed: lands.filter(l => l.mrv_status === "gagal").length };
 
   return (
     <div className="space-y-6">
@@ -46,8 +46,8 @@ export default function MRVPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  {l.mrv_status === "pending" && <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white gap-1 text-xs" onClick={() => toast.info("MRV dimulai (simulasi)")}><Play className="w-3 h-3" />Mulai MRV</Button>}
-                  {l.mrv_status === "in_progress" && <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white gap-1 text-xs" onClick={() => toast.success("MRV selesai (simulasi)")}><CheckCircle2 className="w-3 h-3" />Selesaikan</Button>}
+                  {l.mrv_status === "belum_dimulai" && <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white gap-1 text-xs" onClick={() => toast.info("MRV dimulai (simulasi)")}><Play className="w-3 h-3" />Mulai MRV</Button>}
+                  {l.mrv_status === "sedang_berjalan" && <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white gap-1 text-xs" onClick={() => toast.success("MRV selesai (simulasi)")}><CheckCircle2 className="w-3 h-3" />Selesaikan</Button>}
                 </div>
               </div>
             ))}

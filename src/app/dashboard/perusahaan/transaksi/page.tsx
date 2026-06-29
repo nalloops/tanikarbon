@@ -39,7 +39,7 @@ export default function TransaksiPage() {
       </div>
       <Card className="border-gray-100">
         <CardHeader><div className="flex items-center justify-between"><CardTitle className="text-lg">Daftar Transaksi</CardTitle>
-          <Select value={filter} onValueChange={setFilter}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Semua</SelectItem><SelectItem value="pending">Menunggu</SelectItem><SelectItem value="processing">Diproses</SelectItem><SelectItem value="completed">Selesai</SelectItem><SelectItem value="cancelled">Dibatalkan</SelectItem></SelectContent></Select>
+          <Select value={filter} onValueChange={(v) => setFilter(v || "")}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Semua</SelectItem><SelectItem value="pending">Menunggu</SelectItem><SelectItem value="processing">Diproses</SelectItem><SelectItem value="completed">Selesai</SelectItem><SelectItem value="cancelled">Dibatalkan</SelectItem></SelectContent></Select>
         </div></CardHeader>
         <CardContent>{filtered.length === 0 ? <div className="py-12 text-center text-gray-500"><Receipt className="w-10 h-10 mx-auto mb-3 text-gray-300" /><p className="text-sm">Tidak ada transaksi</p></div> : (
           <div className="overflow-x-auto"><table className="w-full text-sm">

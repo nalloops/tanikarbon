@@ -42,8 +42,8 @@ export default function UsersPage() {
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" /><Input placeholder="Cari nama atau email..." className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-            <Select value={roleFilter} onValueChange={setRoleFilter}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Semua Role</SelectItem><SelectItem value="petani">Petani</SelectItem><SelectItem value="perusahaan">Perusahaan</SelectItem><SelectItem value="admin">Admin</SelectItem></SelectContent></Select>
-            <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Semua Status</SelectItem><SelectItem value="verified">Aktif</SelectItem><SelectItem value="pending">Pending</SelectItem><SelectItem value="rejected">Ditolak</SelectItem><SelectItem value="suspended">Suspended</SelectItem></SelectContent></Select>
+            <Select value={roleFilter} onValueChange={(v) => setRoleFilter(v || "")}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Semua Role</SelectItem><SelectItem value="petani">Petani</SelectItem><SelectItem value="perusahaan">Perusahaan</SelectItem><SelectItem value="admin">Admin</SelectItem></SelectContent></Select>
+            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v || "")}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Semua Status</SelectItem><SelectItem value="verified">Aktif</SelectItem><SelectItem value="pending">Pending</SelectItem><SelectItem value="rejected">Ditolak</SelectItem><SelectItem value="suspended">Suspended</SelectItem></SelectContent></Select>
           </div>
         </CardContent>
       </Card>

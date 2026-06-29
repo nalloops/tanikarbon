@@ -68,7 +68,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-gray-100 px-4 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Sheet open={open} onOpenChange={setOpen}>
-              <SheetTrigger asChild className="lg:hidden"><Button variant="ghost" size="icon"><Menu className="w-5 h-5" /></Button></SheetTrigger>
+              <SheetTrigger render={
+                <Button variant="ghost" size="icon" className="lg:hidden"><Menu className="w-5 h-5" /></Button>
+              } />
               <SheetContent side="left" className="w-64 p-0"><SheetTitle className="sr-only">Menu Admin</SheetTitle><SidebarContent onNav={() => setOpen(false)} /></SheetContent>
             </Sheet>
             <h1 className="text-lg font-semibold text-gray-900">Admin Panel</h1>

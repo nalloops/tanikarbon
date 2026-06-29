@@ -79,7 +79,7 @@ export default function PetaniDashboardPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                 <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                 <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(value: number) => [`${value} tCO₂e`, "Penyerapan"]} />
+                <Tooltip formatter={(value: any) => [`${value} tCO₂e`, "Penyerapan"]} />
                 <Area type="monotone" dataKey="value" stroke="#16A34A" strokeWidth={2} fill="url(#colorCarbon)" />
               </AreaChart>
             </ResponsiveContainer>

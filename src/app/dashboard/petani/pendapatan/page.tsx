@@ -44,7 +44,7 @@ export default function PendapatanPage() {
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
               <XAxis dataKey="month" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `${(v / 1000000).toFixed(0)}jt`} />
-              <Tooltip formatter={(v: number) => [formatRupiah(v), "Pendapatan"]} />
+              <Tooltip formatter={(v: any) => [formatRupiah(v), "Pendapatan"]} />
               <Bar dataKey="value" fill="#16A34A" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>

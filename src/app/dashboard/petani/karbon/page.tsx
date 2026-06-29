@@ -55,7 +55,7 @@ export default function KarbonPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 12 }} />
-                  <Tooltip formatter={(v: number) => [`${v} tCO₂e`, "Karbon"]} />
+                  <Tooltip formatter={(v: any) => [`${v} tCO₂e`, "Karbon"]} />
                   <Bar dataKey="karbon" fill="#16A34A" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>

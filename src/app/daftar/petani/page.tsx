@@ -191,7 +191,7 @@ export default function FarmerRegistrationPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Jenis Komoditas *</Label>
-                    <Select value={form.commodity} onValueChange={(v) => updateField("commodity", v)}>
+                    <Select value={form.commodity} onValueChange={(v) => updateField("commodity", v || "")}>
                       <SelectTrigger><SelectValue placeholder="Pilih komoditas" /></SelectTrigger>
                       <SelectContent>{COMMODITIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                     </Select>
@@ -199,7 +199,7 @@ export default function FarmerRegistrationPage() {
                   </div>
                   <div className="space-y-2">
                     <Label>Metode Pertanian *</Label>
-                    <Select value={form.method} onValueChange={(v) => updateField("method", v)}>
+                    <Select value={form.method} onValueChange={(v) => updateField("method", v || "")}>
                       <SelectTrigger><SelectValue placeholder="Pilih metode" /></SelectTrigger>
                       <SelectContent>{METHODS.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
                     </Select>

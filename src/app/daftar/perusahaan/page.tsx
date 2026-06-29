@@ -126,7 +126,7 @@ export default function CompanyRegistrationPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Sektor Industri *</Label>
-                    <Select value={form.sector} onValueChange={(v) => updateField("sector", v)}>
+                    <Select value={form.sector} onValueChange={(v) => updateField("sector", v || "")}>
                       <SelectTrigger><SelectValue placeholder="Pilih sektor" /></SelectTrigger>
                       <SelectContent>{SECTORS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                     </Select>

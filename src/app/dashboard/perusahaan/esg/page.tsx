@@ -54,7 +54,7 @@ export default function ESGPage() {
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
               <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 12 }} />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 12 }} width={100} />
-              <Tooltip formatter={(v: number) => [`${v}/100`, "Skor"]} />
+              <Tooltip formatter={(v: any) => [`${v}/100`, "Skor"]} />
               <Bar dataKey="skor" fill="#16A34A" radius={[0, 6, 6, 0]} barSize={30} />
             </BarChart>
           </ResponsiveContainer>

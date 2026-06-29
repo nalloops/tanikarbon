@@ -79,8 +79,8 @@ export default function MarketplacePage() {
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" /><Input placeholder="Cari lahan atau petani..." className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-            <Select value={filterLocation} onValueChange={setFilterLocation}><SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="Lokasi" /></SelectTrigger><SelectContent><SelectItem value="all">Semua Lokasi</SelectItem>{locations.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}</SelectContent></Select>
-            <Select value={filterCommodity} onValueChange={setFilterCommodity}><SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="Komoditas" /></SelectTrigger><SelectContent><SelectItem value="all">Semua Komoditas</SelectItem>{commodities.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
+            <Select value={filterLocation} onValueChange={(v) => setFilterLocation(v || "")}><SelectTrigger className="w-full sm:w-[180px]"><SelectValue placeholder="Lokasi" /></SelectTrigger><SelectContent><SelectItem value="all">Semua Lokasi</SelectItem><SelectItem value="Sumatera">Sumatera</SelectItem><SelectItem value="Jawa">Jawa</SelectItem><SelectItem value="Kalimantan">Kalimantan</SelectItem></SelectContent></Select>
+            <Select value={filterCommodity} onValueChange={(v) => setFilterCommodity(v || "")}><SelectTrigger className="w-full sm:w-[180px]"><SelectValue placeholder="Komoditas" /></SelectTrigger><SelectContent><SelectItem value="all">Semua Komoditas</SelectItem><SelectItem value="Kopi">Kopi</SelectItem><SelectItem value="Karet">Karet</SelectItem><SelectItem value="Sawit">Sawit</SelectItem></SelectContent></Select>
           </div>
         </CardContent>
       </Card>
