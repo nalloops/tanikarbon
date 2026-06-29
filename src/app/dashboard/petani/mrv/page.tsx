@@ -2,14 +2,17 @@
 
 import { Activity, CheckCircle2, CircleDashed, ArrowRight } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAuthStore } from '@/store/useAuthStore';
-import { useDataStore } from '@/store/useDataStore';
+import { useAuthStore } from '@/lib/auth-store';
+import { useDataStore } from '@/lib/data-store';
 import { ErrorBoundary } from '@/components/ui/error-boundary';
 
 export default function PetaniMRVPage() {
-  const { user } = useAuthStore();
+  const { currentUser } = useAuthStore();
   const { lands } = useDataStore();
-  const myLands = lands?.filter(l => l?.farmer_id === user?.id) || [];
+  const [selectedLand, setSelectedLand] = useState<string>('');
+  
+  const myLands = lands?.filter(l => l?.farmer_id === currentUser?.id) || [];
+  const selectedLandData = myLands.find(l => l.id === selectedLand);
 
   const getStepsForLand = (status: string) => {
     if (status === 'menunggu') {

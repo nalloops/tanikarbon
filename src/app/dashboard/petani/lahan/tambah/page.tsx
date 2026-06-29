@@ -8,12 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { useAuthStore } from '@/store/useAuthStore';
-import { useDataStore } from '@/store/useDataStore';
+import { useAuthStore } from '@/lib/auth-store';
+import { useDataStore } from '@/lib/data-store';
 
 export default function TambahLahanPage() {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { currentUser } = useAuthStore();
   const { addLand } = useDataStore();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -40,11 +40,11 @@ export default function TambahLahanPage() {
     await new Promise(res => setTimeout(res, 1500));
     
     addLand({
-      farmer_id: user?.id || '',
+      farmer_id: currentUser?.id || '',
       name: formData.name,
       location: formData.location,
-      gps_lat: Number(formData.gpsLat) || undefined,
-      gps_lng: Number(formData.gpsLng) || undefined,
+      gps_lat: Number(formData.gpsLat) || 0,
+      gps_lng: Number(formData.gpsLng) || 0,
       area: Number(formData.area),
       commodity: formData.commodity,
       carbon_estimation: Number(formData.area) * 1.5, // 1.5 ton per hektar contoh perhitungan kasar

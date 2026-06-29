@@ -54,7 +54,9 @@ export default function FarmerRegistrationPage() {
       if (!form.nik.trim()) errs.nik = "NIK wajib diisi";
       else if (!/^\d{16}$/.test(form.nik)) errs.nik = "NIK harus terdiri dari 16 digit angka";
       if (!form.address.trim()) errs.address = "Alamat wajib diisi";
+      else if (form.address.trim().length < 20) errs.address = "Alamat minimal 20 karakter";
       if (!form.phone.trim()) errs.phone = "Nomor HP wajib diisi";
+      else if (!/^\d+$/.test(form.phone)) errs.phone = "Nomor HP hanya boleh berisi angka";
       if (!form.email.trim()) errs.email = "Email wajib diisi";
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = "Format email tidak valid";
     } else if (s === 1) {
@@ -171,7 +173,7 @@ export default function FarmerRegistrationPage() {
                 <div className="space-y-2"><Label htmlFor="nik">NIK *</Label><Input id="nik" placeholder="16 digit angka" maxLength={16} value={form.nik} onChange={(e) => updateField("nik", e.target.value.replace(/\D/g, ""))} /><FieldError field="nik" /></div>
                 <div className="space-y-2"><Label htmlFor="address">Alamat Domisili *</Label><Textarea id="address" placeholder="Alamat lengkap" value={form.address} onChange={(e) => updateField("address", e.target.value)} /><FieldError field="address" /></div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label htmlFor="phone">Nomor HP/WhatsApp *</Label><Input id="phone" placeholder="08xxxxxxxxxx" value={form.phone} onChange={(e) => updateField("phone", e.target.value)} /><FieldError field="phone" /></div>
+                  <div className="space-y-2"><Label htmlFor="phone">Nomor HP/WhatsApp *</Label><Input id="phone" placeholder="08xxxxxxxxxx" value={form.phone} onChange={(e) => updateField("phone", e.target.value.replace(/\D/g, ""))} /><FieldError field="phone" /></div>
                   <div className="space-y-2"><Label htmlFor="email">Email *</Label><Input id="email" type="email" placeholder="email@contoh.com" value={form.email} onChange={(e) => updateField("email", e.target.value)} /><FieldError field="email" /></div>
                 </div>
                 <FileInput label="Foto KTP" field="ktp_file" />

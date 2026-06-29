@@ -5,15 +5,17 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { User, UserRole } from './types';
-import { MOCK_USERS } from './mock-data';
-import { simpleHash, generateUsername, generateTempPassword, generateId } from './utils';
+import { simpleHash } from './utils';
+import { useDataStore } from './data-store';
 
 interface AuthState {
   currentUser: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  _hasHydrated: boolean;
   
   // Actions
+  setHasHydrated: (state: boolean) => void;
   login: (username: string, password: string) => { success: boolean; error?: string; needsPasswordChange?: boolean };
   logout: () => void;
   register: (userData: Partial<User>) => { success: boolean; error?: string };
@@ -31,9 +33,12 @@ export const useAuthStore = create<AuthState>()(
       currentUser: null,
       isAuthenticated: false,
       isLoading: false,
+      _hasHydrated: false,
+      
+      setHasHydrated: (state) => set({ _hasHydrated: state }),
 
       login: (username: string, password: string) => {
-        const users = JSON.parse(localStorage.getItem('tanikarbon_users') || 'null') || MOCK_USERS;
+        const { users } = useDataStore.getState();
         const user = users.find((u: User) => u.username === username);
         
         if (!user) {
@@ -70,31 +75,9 @@ export const useAuthStore = create<AuthState>()(
       },
 
       register: (userData: Partial<User>) => {
-        const users = JSON.parse(localStorage.getItem('tanikarbon_users') || 'null') || [...MOCK_USERS];
-        
-        const emailExists = users.some((u: User) => u.email === userData.email);
-        if (emailExists) {
-          return { success: false, error: 'Email sudah terdaftar' };
-        }
-        
-        const newUser: User = {
-          id: generateId(),
-          name: userData.name || '',
-          email: userData.email || '',
-          role: userData.role || 'petani',
-          status: 'pending',
-          username: undefined,
-          password_hash: '',
-          first_login: true,
-          phone: userData.phone,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        };
-        
-        users.push(newUser);
-        localStorage.setItem('tanikarbon_users', JSON.stringify(users));
-        
-        return { success: true };
+        // Register now handled directly by data-store for Petani and Perusahaan
+        // This function shouldn't be used directly anymore
+        return { success: false, error: 'Silakan gunakan pendaftaran spesifik' };
       },
 
       changePassword: (newPassword: string) => {
@@ -103,18 +86,26 @@ export const useAuthStore = create<AuthState>()(
           return { success: false, error: 'Tidak ada user yang login' };
         }
         
-        const users = JSON.parse(localStorage.getItem('tanikarbon_users') || 'null') || [...MOCK_USERS];
+        // Memperbarui password di data-store
+        const { users } = useDataStore.getState();
         const userIndex = users.findIndex((u: User) => u.id === currentUser.id);
         
         if (userIndex === -1) {
           return { success: false, error: 'User tidak ditemukan' };
         }
         
-        users[userIndex].password_hash = simpleHash(newPassword);
-        users[userIndex].first_login = false;
-        users[userIndex].updated_at = new Date().toISOString();
+        // Perbarui data-store secara aman
+        useDataStore.setState(state => {
+           const updatedUsers = [...state.users];
+           updatedUsers[userIndex] = {
+             ...updatedUsers[userIndex],
+             password_hash: simpleHash(newPassword),
+             first_login: false,
+             updated_at: new Date().toISOString()
+           };
+           return { users: updatedUsers };
+        });
         
-        localStorage.setItem('tanikarbon_users', JSON.stringify(users));
         set({ currentUser: { ...currentUser, first_login: false, password_hash: simpleHash(newPassword) } });
         
         return { success: true };
@@ -141,6 +132,9 @@ export const useAuthStore = create<AuthState>()(
         currentUser: state.currentUser,
         isAuthenticated: state.isAuthenticated,
       }),
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
     }
   )
 );

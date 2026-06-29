@@ -3,6 +3,8 @@
 // ============================================
 
 import { create } from 'zustand';
+import { persist, StateStorage, createJSONStorage } from 'zustand/middleware';
+import { supabase } from './supabase';
 import {
   User, Farmer, Company, Land, Transaction, Certificate,
   VerificationLog, AuditLog, FarmerRegistrationData, CompanyRegistrationData
@@ -13,6 +15,34 @@ import {
 } from './mock-data';
 import { generateId, generateUsername, generateTempPassword, simpleHash } from './utils';
 
+// Custom Storage Engine untuk Zustand Persist (menggunakan Supabase)
+const supabaseStorage: StateStorage = {
+  getItem: async (name): Promise<string | null> => {
+    try {
+      const { data, error } = await supabase.from('tanikarbon_state').select('state').eq('id', 1).single();
+      if (error || !data) return null;
+      return JSON.stringify(data.state);
+    } catch (err) {
+      console.error("Error reading from Supabase", err);
+      return null;
+    }
+  },
+  setItem: async (name, value): Promise<void> => {
+    try {
+      await supabase.from('tanikarbon_state').update({ state: JSON.parse(value) }).eq('id', 1);
+    } catch (err) {
+      console.error("Error writing to Supabase", err);
+    }
+  },
+  removeItem: async (name): Promise<void> => {
+    try {
+      await supabase.from('tanikarbon_state').update({ state: {} }).eq('id', 1);
+    } catch (err) {
+      console.error("Error removing from Supabase", err);
+    }
+  }
+};
+
 interface DataState {
   users: User[];
   farmers: Farmer[];
@@ -20,11 +50,12 @@ interface DataState {
   lands: Land[];
   transactions: Transaction[];
   certificates: Certificate[];
-  verificationLogs: VerificationLog[];
   auditLogs: AuditLog[];
+  _hasHydrated: boolean;
 
   // Data initialization
   initData: () => void;
+  setHasHydrated: (state: boolean) => void;
 
   // User operations
   getUser: (id: string) => User | undefined;
@@ -44,6 +75,7 @@ interface DataState {
   getLandsByFarmer: (farmerId: string) => Land[];
   getVerifiedLands: () => Land[];
   getLand: (id: string) => Land | undefined;
+  addLand: (land: Omit<Land, 'id'> | Land) => void;
 
   // Transaction operations
   getTransactionsByCompany: (companyId: string) => Transaction[];
@@ -62,36 +94,24 @@ interface DataState {
   addAuditLog: (actorId: string, actorName: string, action: string, target: string, details: string) => void;
 }
 
-export const useDataStore = create<DataState>()((set, get) => ({
-  users: [],
-  farmers: [],
-  companies: [],
-  lands: [],
-  transactions: [],
-  certificates: [],
-  verificationLogs: [],
-  auditLogs: [],
+export const useDataStore = create<DataState>()(
+  persist(
+    (set, get) => ({
+      users: [...MOCK_USERS],
+      farmers: [...MOCK_FARMERS],
+      companies: [...MOCK_COMPANIES],
+      lands: [...MOCK_LANDS],
+      transactions: [...MOCK_TRANSACTIONS],
+      certificates: [...MOCK_CERTIFICATES],
+      verificationLogs: [...MOCK_VERIFICATION_LOGS],
+      auditLogs: [...MOCK_AUDIT_LOGS],
+      _hasHydrated: false,
+      
+      setHasHydrated: (state) => set({ _hasHydrated: state }),
 
-  initData: () => {
-    const stored = localStorage.getItem('tanikarbon_data');
-    if (stored) {
-      const data = JSON.parse(stored);
-      set(data);
-    } else {
-      const initial = {
-        users: [...MOCK_USERS],
-        farmers: [...MOCK_FARMERS],
-        companies: [...MOCK_COMPANIES],
-        lands: [...MOCK_LANDS],
-        transactions: [...MOCK_TRANSACTIONS],
-        certificates: [...MOCK_CERTIFICATES],
-        verificationLogs: [...MOCK_VERIFICATION_LOGS],
-        auditLogs: [...MOCK_AUDIT_LOGS],
-      };
-      set(initial);
-      localStorage.setItem('tanikarbon_data', JSON.stringify(initial));
-    }
-  },
+      initData: () => {
+        // initData tidak lagi melakukan load dari localStorage karena di-handle oleh persist
+      },
 
   getUser: (id) => get().users.find(u => u.id === id),
   getUserByEmail: (email) => get().users.find(u => u.email === email),
@@ -100,9 +120,6 @@ export const useDataStore = create<DataState>()((set, get) => ({
   updateUserStatus: (userId, status) => {
     set(state => {
       const users = state.users.map(u => u.id === userId ? { ...u, status, updated_at: new Date().toISOString() } : u);
-      const newState = { ...state, users };
-      localStorage.setItem('tanikarbon_data', JSON.stringify(newState));
-      localStorage.setItem('tanikarbon_users', JSON.stringify(users));
       return { users };
     });
   },
@@ -162,17 +179,11 @@ export const useDataStore = create<DataState>()((set, get) => ({
       created_at: new Date().toISOString(),
     };
 
-    set(state => {
-      const newState = {
-        ...state,
-        users: [...state.users, newUser],
-        farmers: [...state.farmers, newFarmer],
-        lands: [...state.lands, newLand],
-      };
-      localStorage.setItem('tanikarbon_data', JSON.stringify(newState));
-      localStorage.setItem('tanikarbon_users', JSON.stringify(newState.users));
-      return newState;
-    });
+    set(state => ({
+      users: [...state.users, newUser],
+      farmers: [...state.farmers, newFarmer],
+      lands: [...state.lands, newLand],
+    }));
 
     return { success: true };
   },
@@ -215,16 +226,10 @@ export const useDataStore = create<DataState>()((set, get) => ({
       sustainability_goal: data.sustainability_goal,
     };
 
-    set(state => {
-      const newState = {
-        ...state,
-        users: [...state.users, newUser],
-        companies: [...state.companies, newCompany],
-      };
-      localStorage.setItem('tanikarbon_data', JSON.stringify(newState));
-      localStorage.setItem('tanikarbon_users', JSON.stringify(newState.users));
-      return newState;
-    });
+    set(state => ({
+      users: [...state.users, newUser],
+      companies: [...state.companies, newCompany],
+    }));
 
     return { success: true };
   },
@@ -232,6 +237,10 @@ export const useDataStore = create<DataState>()((set, get) => ({
   getLandsByFarmer: (farmerId) => get().lands.filter(l => l.farmer_id === farmerId),
   getVerifiedLands: () => get().lands.filter(l => l.verification_status === 'verified'),
   getLand: (id) => get().lands.find(l => l.id === id),
+  addLand: (land) => set((state) => {
+    const newLand = 'id' in land ? land as Land : { ...land, id: Math.random().toString(36).substring(7) } as Land;
+    return { lands: [...state.lands, newLand] };
+  }),
 
   getTransactionsByCompany: (companyId) => get().transactions.filter(t => t.company_id === companyId),
   getTransactionsByLand: (landId) => get().transactions.filter(t => t.land_id === landId),
@@ -256,14 +265,9 @@ export const useDataStore = create<DataState>()((set, get) => ({
       created_at: new Date().toISOString(),
     };
 
-    set(state => {
-      const newState = {
-        ...state,
-        transactions: [...state.transactions, newTransaction],
-      };
-      localStorage.setItem('tanikarbon_data', JSON.stringify(newState));
-      return newState;
-    });
+    set(state => ({
+      transactions: [...state.transactions, newTransaction],
+    }));
 
     return newTransaction;
   },
@@ -306,16 +310,11 @@ export const useDataStore = create<DataState>()((set, get) => ({
         created_at: new Date().toISOString(),
       };
 
-      const newState = {
-        ...state,
+      return {
         users,
         verificationLogs: [...state.verificationLogs, newVerLog],
         auditLogs: [...state.auditLogs, newAuditLog],
       };
-
-      localStorage.setItem('tanikarbon_data', JSON.stringify(newState));
-      localStorage.setItem('tanikarbon_users', JSON.stringify(users));
-      return newState;
     });
 
     return { username, tempPassword };
@@ -351,15 +350,11 @@ export const useDataStore = create<DataState>()((set, get) => ({
         created_at: new Date().toISOString(),
       };
 
-      const newState = {
-        ...state,
+      return {
         users,
         verificationLogs: [...state.verificationLogs, newVerLog],
         auditLogs: [...state.auditLogs, newAuditLog],
       };
-      localStorage.setItem('tanikarbon_data', JSON.stringify(newState));
-      localStorage.setItem('tanikarbon_users', JSON.stringify(users));
-      return newState;
     });
   },
 
@@ -382,10 +377,7 @@ export const useDataStore = create<DataState>()((set, get) => ({
         created_at: new Date().toISOString(),
       };
 
-      const newState = { ...state, users, auditLogs: [...state.auditLogs, newAuditLog] };
-      localStorage.setItem('tanikarbon_data', JSON.stringify(newState));
-      localStorage.setItem('tanikarbon_users', JSON.stringify(users));
-      return newState;
+      return { users, auditLogs: [...state.auditLogs, newAuditLog] };
     });
   },
 
@@ -408,10 +400,7 @@ export const useDataStore = create<DataState>()((set, get) => ({
         created_at: new Date().toISOString(),
       };
 
-      const newState = { ...state, users, auditLogs: [...state.auditLogs, newAuditLog] };
-      localStorage.setItem('tanikarbon_data', JSON.stringify(newState));
-      localStorage.setItem('tanikarbon_users', JSON.stringify(users));
-      return newState;
+      return { users, auditLogs: [...state.auditLogs, newAuditLog] };
     });
   },
 
@@ -426,9 +415,16 @@ export const useDataStore = create<DataState>()((set, get) => ({
         details,
         created_at: new Date().toISOString(),
       };
-      const newState = { ...state, auditLogs: [...state.auditLogs, newLog] };
-      localStorage.setItem('tanikarbon_data', JSON.stringify(newState));
-      return newState;
+      return { auditLogs: [...state.auditLogs, newLog] };
     });
   },
-}));
+}),
+    {
+      name: 'tanikarbon-data',
+      storage: createJSONStorage(() => supabaseStorage),
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
+    }
+  )
+);

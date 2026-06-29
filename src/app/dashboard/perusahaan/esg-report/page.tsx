@@ -6,17 +6,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { useDataStore } from '@/store/useDataStore';
-import { useAuthStore } from '@/store/useAuthStore';
+import { useDataStore } from '@/lib/data-store';
+import { useAuthStore } from '@/lib/auth-store';
 
 export default function ESGReportPage() {
-  const { user } = useAuthStore();
+  const { currentUser } = useAuthStore();
   const { transactions } = useDataStore();
   
   const [isGenerating, setIsGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  const myTransactions = transactions.filter(tx => tx.company_id === user?.id);
+  const myTransactions = transactions.filter(tx => tx.company_id === currentUser?.id);
   const totalOffset = myTransactions.reduce((acc, curr) => acc + curr.carbon_volume, 0);
   
   // Dummy data for social impact based on offset

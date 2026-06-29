@@ -1,7 +1,18 @@
 import { Leaf, Mail, Phone, MapPin } from "lucide-react";
 import Link from "next/link";
+import { useAuthStore } from "@/lib/auth-store";
+import { toast } from "sonner";
 
 export function Footer() {
+  const { isAuthenticated } = useAuthStore();
+
+  const handleGuardedLink = (e: React.MouseEvent, href: string) => {
+    if (!isAuthenticated) {
+      e.preventDefault();
+      toast.error("Akses Ditolak", { description: "Silakan login terlebih dahulu untuk mengakses layanan ini." });
+    }
+  };
+
   return (
     <footer className="bg-gray-900 text-gray-300">
       <div className="h-1 bg-gradient-to-r from-green-500 via-emerald-400 to-teal-500" />
@@ -24,10 +35,10 @@ export function Footer() {
           <div className="space-y-4">
             <h3 className="text-sm font-semibold text-white uppercase tracking-wider">Layanan</h3>
             <ul className="space-y-2.5 text-sm">
-              <li><Link href="/#tentang" className="hover:text-green-400 transition-colors">Marketplace Karbon</Link></li>
-              <li><Link href="/#cara-kerja" className="hover:text-green-400 transition-colors">Verifikasi MRV</Link></li>
-              <li><Link href="/#marketplace" className="hover:text-green-400 transition-colors">Sertifikat Karbon</Link></li>
-              <li><Link href="/#cara-kerja" className="hover:text-green-400 transition-colors">Kalkulator Emisi</Link></li>
+              <li><Link href="/dashboard/perusahaan/marketplace" onClick={(e) => handleGuardedLink(e, "/dashboard/perusahaan/marketplace")} className="hover:text-green-400 transition-colors">Marketplace Karbon</Link></li>
+              <li><Link href="/secure-admin/mrv" onClick={(e) => handleGuardedLink(e, "/secure-admin/mrv")} className="hover:text-green-400 transition-colors">Verifikasi MRV</Link></li>
+              <li><Link href="/dashboard/perusahaan/sertifikat" onClick={(e) => handleGuardedLink(e, "/dashboard/perusahaan/sertifikat")} className="hover:text-green-400 transition-colors">Sertifikat Karbon</Link></li>
+              <li><Link href="/dashboard/perusahaan/emisi" onClick={(e) => handleGuardedLink(e, "/dashboard/perusahaan/emisi")} className="hover:text-green-400 transition-colors">Kalkulator Emisi</Link></li>
             </ul>
           </div>
 
@@ -47,8 +58,8 @@ export function Footer() {
             <h3 className="text-sm font-semibold text-white uppercase tracking-wider">Kontak</h3>
             <ul className="space-y-2.5 text-sm">
               <li className="flex items-center gap-2"><Mail className="w-4 h-4 text-green-400" /> info@tanikarbon.id</li>
-              <li className="flex items-center gap-2"><Phone className="w-4 h-4 text-green-400" /> +62 21 1234 5678</li>
-              <li className="flex items-start gap-2"><MapPin className="w-4 h-4 text-green-400 mt-0.5" /> Jakarta Selatan, Indonesia</li>
+              <li className="flex items-center gap-2"><Phone className="w-4 h-4 text-green-400" /> +62 858 0109 2007</li>
+              <li className="flex items-start gap-2"><MapPin className="w-4 h-4 text-green-400 mt-0.5" /> Bogor, Indonesia</li>
             </ul>
           </div>
         </div>

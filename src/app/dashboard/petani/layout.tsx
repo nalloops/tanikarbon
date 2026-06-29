@@ -20,21 +20,21 @@ const MENU = [
 export default function PetaniDashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { currentUser, isAuthenticated, logout } = useAuthStore();
-  const [open, setOpen] = useState(false);
+  const { currentUser, isAuthenticated, logout, _hasHydrated } = useAuthStore();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || !_hasHydrated) return;
     if (!isAuthenticated || !currentUser) { router.push("/masuk"); return; }
     if (currentUser.role !== "petani") { router.push("/akses-ditolak"); return; }
     if (currentUser.status !== "verified") { router.push("/masuk"); return; }
     if (currentUser.first_login) { router.push("/ganti-password"); return; }
-  }, [mounted, isAuthenticated, currentUser, router]);
+  }, [mounted, _hasHydrated, isAuthenticated, currentUser, router]);
 
-  if (!mounted || !isAuthenticated || !currentUser || currentUser.role !== "petani") return null;
+  if (!mounted || !_hasHydrated) return null;
+  if (!isAuthenticated || !currentUser || currentUser.role !== "petani") return null;
 
   const handleLogout = () => { logout(); router.push("/"); };
 

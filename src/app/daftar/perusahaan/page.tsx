@@ -50,16 +50,20 @@ export default function CompanyRegistrationPage() {
       if (!form.company_name.trim()) errs.company_name = "Nama perusahaan wajib diisi";
       if (!form.sector) errs.sector = "Sektor industri wajib dipilih";
       if (!form.npwp.trim()) errs.npwp = "NPWP wajib diisi";
+      else if (!/^\d{16}$/.test(form.npwp.replace(/\D/g, ""))) errs.npwp = "NPWP harus terdiri dari 16 digit angka";
       if (!form.email.trim()) errs.email = "Email wajib diisi";
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = "Format email tidak valid";
       if (!form.contact_number.trim()) errs.contact_number = "Nomor kontak wajib diisi";
+      else if (!/^\d+$/.test(form.contact_number)) errs.contact_number = "Nomor kontak hanya boleh berisi angka";
     } else if (s === 1) {
       if (!form.baseline_emission.trim()) errs.baseline_emission = "Estimasi emisi wajib diisi";
       else if (isNaN(Number(form.baseline_emission)) || Number(form.baseline_emission) <= 0) errs.baseline_emission = "Estimasi emisi harus angka positif";
       if (!form.employee_count.trim()) errs.employee_count = "Jumlah karyawan wajib diisi";
       else if (isNaN(Number(form.employee_count)) || Number(form.employee_count) <= 0) errs.employee_count = "Jumlah karyawan harus angka positif";
       if (!form.business_activity.trim()) errs.business_activity = "Aktivitas bisnis wajib diisi";
+      else if (form.business_activity.trim().length < 50) errs.business_activity = "Aktivitas bisnis minimal 50 karakter";
       if (!form.sustainability_goal.trim()) errs.sustainability_goal = "Target keberlanjutan wajib diisi";
+      else if (form.sustainability_goal.trim().length < 50) errs.sustainability_goal = "Target keberlanjutan minimal 50 karakter";
     } else if (s === 2) {
       if (!agreed) errs.agreed = "Anda harus menyetujui pernyataan ini";
     }
@@ -132,11 +136,11 @@ export default function CompanyRegistrationPage() {
                     </Select>
                     <FieldError field="sector" />
                   </div>
-                  <div className="space-y-2"><Label>NPWP *</Label><Input placeholder="XX.XXX.XXX.X-XXX.XXX" value={form.npwp} onChange={(e) => updateField("npwp", e.target.value)} /><FieldError field="npwp" /></div>
+                  <div className="space-y-2"><Label>NPWP *</Label><Input placeholder="16 digit angka" maxLength={16} value={form.npwp} onChange={(e) => updateField("npwp", e.target.value.replace(/\D/g, ""))} /><FieldError field="npwp" /></div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2"><Label>Email Perusahaan *</Label><Input type="email" placeholder="email@perusahaan.co.id" value={form.email} onChange={(e) => updateField("email", e.target.value)} /><FieldError field="email" /></div>
-                  <div className="space-y-2"><Label>Nomor Kontak *</Label><Input placeholder="021xxxxxxx" value={form.contact_number} onChange={(e) => updateField("contact_number", e.target.value)} /><FieldError field="contact_number" /></div>
+                  <div className="space-y-2"><Label>Nomor Kontak *</Label><Input placeholder="021xxxxxxx" value={form.contact_number} onChange={(e) => updateField("contact_number", e.target.value.replace(/\D/g, ""))} /><FieldError field="contact_number" /></div>
                 </div>
               </div>
             )}

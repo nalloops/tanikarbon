@@ -83,11 +83,11 @@ export function Navbar() {
             ) : (
               <>
                 <DropdownMenu>
-                  <DropdownMenuTrigger render={
-                    <Button variant="outline" size="sm" className="gap-1.5 border-green-200 text-green-700 hover:bg-green-50">
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="gap-1.5 border-green-200 text-green-700 hover:bg-emerald-800 hover:text-white transition-colors">
                       Daftar <ChevronDown className="w-3.5 h-3.5" />
                     </Button>
-                  } />
+                  </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
                     <DropdownMenuItem onClick={() => router.push("/daftar/petani")} className="gap-2 cursor-pointer">
                       <Sprout className="w-4 h-4 text-green-600" /> Daftar sebagai Petani
