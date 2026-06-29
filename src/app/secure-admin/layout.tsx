@@ -16,7 +16,6 @@ const MENU = [
   { href: "/secure-admin/sertifikat", label: "Persetujuan Sertifikat", icon: FileText },
   { href: "/secure-admin/users", label: "Manajemen Pengguna", icon: Users },
   { href: "/secure-admin/transaksi", label: "Transaksi", icon: Receipt },
-  { href: "/secure-admin/pengaturan", label: "Pengaturan Platform", icon: Settings },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

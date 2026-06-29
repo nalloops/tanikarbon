@@ -2,8 +2,36 @@
 // TaniKarbon — Mock Data (Pre-seeded)
 // ============================================
 
-import { User, Farmer, Company, Land, Transaction, Certificate, VerificationLog, AuditLog } from './types';
+import { User, Farmer, Company, Land, Transaction, Certificate, VerificationLog, AuditLog, Product } from './types';
 import { simpleHash } from './utils';
+
+// ============ PRODUCTS ============
+export const MOCK_PRODUCTS: Product[] = [
+  {
+    id: 'p-001',
+    farmer_id: 'f-001',
+    farmer_name: 'Budi Santoso',
+    name: 'Beras Organik Cianjur',
+    description: 'Beras putih organik bersertifikat, ditanam tanpa pestisida kimia dengan sistem SRI.',
+    price: 25000,
+    stock: 500,
+    unit: 'kg',
+    category: 'Beras',
+    created_at: '2026-06-01T10:00:00Z',
+  },
+  {
+    id: 'p-002',
+    farmer_id: 'f-001',
+    farmer_name: 'Budi Santoso',
+    name: 'Kopi Arabika Cianjur (Green Bean)',
+    description: 'Biji kopi arabika dari perkebunan agroforestri dengan naungan pohon pelindung.',
+    price: 85000,
+    stock: 150,
+    unit: 'kg',
+    category: 'Kopi',
+    created_at: '2026-06-05T10:00:00Z',
+  }
+];
 
 // ============ USERS ============
 export const MOCK_USERS: User[] = [

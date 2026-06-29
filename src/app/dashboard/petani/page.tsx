@@ -47,7 +47,7 @@ export default function PetaniDashboardPage() {
       </Card>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((s) => (
           <Card key={s.title} className="border-gray-100 hover:shadow-md transition-shadow">
             <CardContent className="p-5">
@@ -95,19 +95,19 @@ export default function PetaniDashboardPage() {
             <div className="text-center py-8 text-gray-500"><p className="text-sm">Belum ada transaksi. Kredit karbon Anda akan muncul di sini setelah ada pembelian.</p></div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[700px]">
                 <thead><tr className="border-b text-left text-gray-500">
-                  <th className="pb-3 font-medium">Tanggal</th><th className="pb-3 font-medium">Perusahaan</th><th className="pb-3 font-medium">Lahan</th><th className="pb-3 font-medium text-right">Volume</th><th className="pb-3 font-medium text-right">Jumlah</th><th className="pb-3 font-medium text-center">Status</th>
+                  <th className="pb-3 font-medium whitespace-nowrap">Tanggal</th><th className="pb-3 font-medium whitespace-nowrap">Perusahaan</th><th className="pb-3 font-medium whitespace-nowrap">Lahan</th><th className="pb-3 font-medium text-right whitespace-nowrap">Volume</th><th className="pb-3 font-medium text-right whitespace-nowrap">Jumlah</th><th className="pb-3 font-medium text-center whitespace-nowrap">Status</th>
                 </tr></thead>
                 <tbody>
                   {myTransactions.slice(0, 5).map(t => (
                     <tr key={t.id} className="border-b last:border-0">
-                      <td className="py-3 text-gray-600">{formatTanggalPendek(t.created_at)}</td>
-                      <td className="py-3 font-medium text-gray-900">{t.company_name}</td>
-                      <td className="py-3 text-gray-600">{t.land_name}</td>
-                      <td className="py-3 text-right text-gray-900">{formatCO2(t.carbon_volume)}</td>
-                      <td className="py-3 text-right font-medium text-gray-900">{formatRupiah(t.amount)}</td>
-                      <td className="py-3 text-center"><Badge className={`${getStatusColor(t.status)} text-xs`}>{translateStatus(t.status)}</Badge></td>
+                      <td className="py-3 text-gray-600 whitespace-nowrap">{formatTanggalPendek(t.created_at)}</td>
+                      <td className="py-3 font-medium text-gray-900 whitespace-nowrap">{t.company_name}</td>
+                      <td className="py-3 text-gray-600 whitespace-nowrap">{t.land_name}</td>
+                      <td className="py-3 text-right text-gray-900 whitespace-nowrap">{formatCO2(t.carbon_volume)}</td>
+                      <td className="py-3 text-right font-medium text-gray-900 whitespace-nowrap">{formatRupiah(t.amount)}</td>
+                      <td className="py-3 text-center whitespace-nowrap"><Badge className={`${getStatusColor(t.status)} text-xs`}>{translateStatus(t.status)}</Badge></td>
                     </tr>
                   ))}
                 </tbody>

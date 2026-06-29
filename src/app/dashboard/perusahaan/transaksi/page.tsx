@@ -27,7 +27,7 @@ export default function TransaksiPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-gray-900">Riwayat Transaksi</h1>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { title: "Total Transaksi", value: myTx.length.toString() },
           { title: "Total Pembelian", value: formatRupiah(totalSpent) },
@@ -38,18 +38,18 @@ export default function TransaksiPage() {
         ))}
       </div>
       <Card className="border-gray-100">
-        <CardHeader><div className="flex items-center justify-between"><CardTitle className="text-lg">Daftar Transaksi</CardTitle>
-          <Select value={filter} onValueChange={(v) => setFilter(v || "")}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Semua</SelectItem><SelectItem value="pending">Menunggu</SelectItem><SelectItem value="processing">Diproses</SelectItem><SelectItem value="completed">Selesai</SelectItem><SelectItem value="cancelled">Dibatalkan</SelectItem></SelectContent></Select>
+        <CardHeader><div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><CardTitle className="text-lg">Daftar Transaksi</CardTitle>
+          <Select value={filter} onValueChange={(v) => setFilter(v || "")}><SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Semua</SelectItem><SelectItem value="pending">Menunggu</SelectItem><SelectItem value="processing">Diproses</SelectItem><SelectItem value="completed">Selesai</SelectItem><SelectItem value="cancelled">Dibatalkan</SelectItem></SelectContent></Select>
         </div></CardHeader>
         <CardContent>{filtered.length === 0 ? <div className="py-12 text-center text-gray-500"><Receipt className="w-10 h-10 mx-auto mb-3 text-gray-300" /><p className="text-sm">Tidak ada transaksi</p></div> : (
-          <div className="overflow-x-auto"><table className="w-full text-sm">
-            <thead><tr className="border-b text-left text-gray-500"><th className="pb-3 font-medium">No</th><th className="pb-3 font-medium">Tanggal</th><th className="pb-3 font-medium">Lahan</th><th className="pb-3 font-medium">Petani</th><th className="pb-3 font-medium text-right">Volume</th><th className="pb-3 font-medium text-right">Jumlah</th><th className="pb-3 font-medium text-center">Status</th><th className="pb-3 font-medium text-center">Aksi</th></tr></thead>
+          <div className="overflow-x-auto"><table className="w-full text-sm min-w-[800px]">
+            <thead><tr className="border-b text-left text-gray-500"><th className="pb-3 font-medium whitespace-nowrap">No</th><th className="pb-3 font-medium whitespace-nowrap">Tanggal</th><th className="pb-3 font-medium whitespace-nowrap">Lahan</th><th className="pb-3 font-medium whitespace-nowrap">Petani</th><th className="pb-3 font-medium text-right whitespace-nowrap">Volume</th><th className="pb-3 font-medium text-right whitespace-nowrap">Jumlah</th><th className="pb-3 font-medium text-center whitespace-nowrap">Status</th><th className="pb-3 font-medium text-center whitespace-nowrap">Aksi</th></tr></thead>
             <tbody>{filtered.map((t, i) => (
               <tr key={t.id} className="border-b last:border-0">
-                <td className="py-3 text-gray-500">{i + 1}</td><td className="py-3">{formatTanggalPendek(t.created_at)}</td><td className="py-3 font-medium">{t.land_name}</td><td className="py-3 text-gray-600">{t.farmer_name}</td>
-                <td className="py-3 text-right">{formatCO2(t.carbon_volume)}</td><td className="py-3 text-right font-medium">{formatRupiah(t.amount)}</td>
-                <td className="py-3 text-center"><Badge className={`${getStatusColor(t.status)} text-xs`}>{translateStatus(t.status)}</Badge></td>
-                <td className="py-3 text-center"><Button size="sm" variant="ghost" onClick={() => setSelected(t)}><Eye className="w-4 h-4" /></Button></td>
+                <td className="py-3 text-gray-500 whitespace-nowrap">{i + 1}</td><td className="py-3 whitespace-nowrap">{formatTanggalPendek(t.created_at)}</td><td className="py-3 font-medium whitespace-nowrap">{t.land_name}</td><td className="py-3 text-gray-600 whitespace-nowrap">{t.farmer_name}</td>
+                <td className="py-3 text-right whitespace-nowrap">{formatCO2(t.carbon_volume)}</td><td className="py-3 text-right font-medium whitespace-nowrap">{formatRupiah(t.amount)}</td>
+                <td className="py-3 text-center whitespace-nowrap"><Badge className={`${getStatusColor(t.status)} text-xs`}>{translateStatus(t.status)}</Badge></td>
+                <td className="py-3 text-center whitespace-nowrap"><Button size="sm" variant="ghost" onClick={() => setSelected(t)}><Eye className="w-4 h-4" /></Button></td>
               </tr>
             ))}</tbody>
           </table></div>

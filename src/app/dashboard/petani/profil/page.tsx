@@ -76,12 +76,12 @@ export default function ProfilPetaniPage() {
         <CardContent className="space-y-4 pt-4">
           {!isEditing ? (
             <div className="grid sm:grid-cols-2 gap-4 text-sm">
-              <div className="flex items-center gap-3"><Mail className="w-4 h-4 text-gray-400" /><div><p className="text-gray-500">Email</p><p className="font-medium">{currentUser?.email}</p></div></div>
-              <div className="flex items-center gap-3"><Phone className="w-4 h-4 text-gray-400" /><div><p className="text-gray-500">Telepon</p><p className="font-medium">{farmer?.phone || currentUser?.phone || "-"}</p></div></div>
-              <div className="flex items-center gap-3"><Shield className="w-4 h-4 text-gray-400" /><div><p className="text-gray-500">NIK</p><p className="font-medium">{farmer?.nik || "-"}</p></div></div>
-              <div className="flex items-center gap-3"><User className="w-4 h-4 text-gray-400" /><div><p className="text-gray-500">Username</p><p className="font-medium">{currentUser?.username || "-"}</p></div></div>
+              <div className="flex items-start gap-3"><Mail className="w-4 h-4 text-gray-400 mt-1" /><div><p className="text-gray-500">Email</p><p className="font-medium break-all">{currentUser?.email}</p></div></div>
+              <div className="flex items-start gap-3"><Phone className="w-4 h-4 text-gray-400 mt-1" /><div><p className="text-gray-500">Telepon</p><p className="font-medium">{farmer?.phone || currentUser?.phone || "-"}</p></div></div>
+              <div className="flex items-start gap-3"><Shield className="w-4 h-4 text-gray-400 mt-1" /><div><p className="text-gray-500">NIK</p><p className="font-medium">{farmer?.nik || "-"}</p></div></div>
+              <div className="flex items-start gap-3"><User className="w-4 h-4 text-gray-400 mt-1" /><div><p className="text-gray-500">Username</p><p className="font-medium">{currentUser?.username || "-"}</p></div></div>
               {farmer?.address && (
-                <div className="flex items-start gap-3 text-sm col-span-2"><MapPin className="w-4 h-4 text-gray-400 mt-0.5" /><div><p className="text-gray-500">Alamat</p><p className="font-medium">{farmer.address}</p></div></div>
+                <div className="flex items-start gap-3 text-sm col-span-1 sm:col-span-2"><MapPin className="w-4 h-4 text-gray-400 mt-0.5" /><div><p className="text-gray-500">Alamat</p><p className="font-medium">{farmer.address}</p></div></div>
               )}
             </div>
           ) : (
@@ -107,7 +107,7 @@ export default function ProfilPetaniPage() {
       </Card>
 
       <Separator />
-      <Button variant="outline" className="gap-2 text-red-600 border-red-200 hover:bg-red-50" onClick={handleLogout}><LogOut className="w-4 h-4" />Keluar dari Akun</Button>
+      <Button variant="outline" className="gap-2 text-red-600 border-red-200 hover:bg-red-50 w-full sm:w-auto" onClick={handleLogout}><LogOut className="w-4 h-4" />Keluar dari Akun</Button>
     </div>
   );
 }

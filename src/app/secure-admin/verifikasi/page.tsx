@@ -145,14 +145,14 @@ export default function VerifikasiPage() {
       <Card className="border-gray-100">
         <CardHeader><CardTitle className="text-lg">Riwayat Verifikasi</CardTitle></CardHeader>
         <CardContent>
-          <div className="overflow-x-auto"><table className="w-full text-sm">
-            <thead><tr className="border-b text-left text-gray-500"><th className="pb-3 font-medium">Tanggal</th><th className="pb-3 font-medium">User</th><th className="pb-3 font-medium">Aksi</th><th className="pb-3 font-medium">Admin</th><th className="pb-3 font-medium">Catatan</th></tr></thead>
+          <div className="overflow-x-auto"><table className="w-full text-sm min-w-[700px]">
+            <thead><tr className="border-b text-left text-gray-500"><th className="pb-3 font-medium whitespace-nowrap">Tanggal</th><th className="pb-3 font-medium whitespace-nowrap">User</th><th className="pb-3 font-medium whitespace-nowrap">Aksi</th><th className="pb-3 font-medium whitespace-nowrap">Admin</th><th className="pb-3 font-medium whitespace-nowrap">Catatan</th></tr></thead>
             <tbody>{verificationLogs.slice(-10).reverse().map(log => (
               <tr key={log.id} className="border-b last:border-0">
-                <td className="py-3 text-gray-600">{formatTanggal(log.created_at)}</td>
-                <td className="py-3 font-medium">{log.user_name}</td>
-                <td className="py-3"><Badge className={log.action === "approve" ? "bg-green-100 text-green-700 text-xs" : "bg-red-100 text-red-700 text-xs"}>{log.action === "approve" ? "Disetujui" : "Ditolak"}</Badge></td>
-                <td className="py-3 text-gray-600">{log.admin_name}</td>
+                <td className="py-3 text-gray-600 whitespace-nowrap">{formatTanggal(log.created_at)}</td>
+                <td className="py-3 font-medium whitespace-nowrap">{log.user_name}</td>
+                <td className="py-3 whitespace-nowrap"><Badge className={log.action === "approve" ? "bg-green-100 text-green-700 text-xs" : "bg-red-100 text-red-700 text-xs"}>{log.action === "approve" ? "Disetujui" : "Ditolak"}</Badge></td>
+                <td className="py-3 text-gray-600 whitespace-nowrap">{log.admin_name}</td>
                 <td className="py-3 text-gray-500 max-w-xs truncate">{log.note}</td>
               </tr>
             ))}</tbody>

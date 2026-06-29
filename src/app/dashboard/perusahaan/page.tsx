@@ -35,7 +35,7 @@ export default function PerusahaanDashboardPage() {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { title: "Total Emisi", value: formatCO2(baseline), icon: Factory, color: "text-red-600 bg-red-100" },
           { title: "Progress Net-Zero", value: formatPercentage(progress), icon: Target, color: "text-blue-600 bg-blue-100" },
@@ -52,7 +52,7 @@ export default function PerusahaanDashboardPage() {
       <Card className="border-gray-100">
         <CardHeader><CardTitle className="text-lg">Progress Target Net-Zero</CardTitle></CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between text-sm mb-2"><span className="text-gray-500">Offset / Emisi Dasar</span><span className="font-semibold">{formatCO2(totalOffset)} / {formatCO2(baseline)}</span></div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between text-sm mb-2"><span className="text-gray-500">Offset / Emisi Dasar</span><span className="font-semibold">{formatCO2(totalOffset)} / {formatCO2(baseline)}</span></div>
           <Progress value={progress} className="h-3" />
           <p className="text-xs text-gray-500 mt-2">{formatPercentage(progress)} tercapai menuju target net-zero</p>
         </CardContent>
@@ -80,13 +80,13 @@ export default function PerusahaanDashboardPage() {
         <CardContent>{myTx.length === 0 ? (
           <div className="py-8 text-center text-gray-500"><p className="text-sm">Belum ada pembelian kredit karbon</p></div>
         ) : (
-          <div className="overflow-x-auto"><table className="w-full text-sm">
-            <thead><tr className="border-b text-left text-gray-500"><th className="pb-3 font-medium">Tanggal</th><th className="pb-3 font-medium">Lahan</th><th className="pb-3 font-medium">Petani</th><th className="pb-3 font-medium text-right">Volume</th><th className="pb-3 font-medium text-right">Jumlah</th><th className="pb-3 font-medium text-center">Status</th></tr></thead>
+          <div className="overflow-x-auto"><table className="w-full text-sm min-w-[600px]">
+            <thead><tr className="border-b text-left text-gray-500"><th className="pb-3 font-medium whitespace-nowrap">Tanggal</th><th className="pb-3 font-medium whitespace-nowrap">Lahan</th><th className="pb-3 font-medium whitespace-nowrap">Petani</th><th className="pb-3 font-medium text-right whitespace-nowrap">Volume</th><th className="pb-3 font-medium text-right whitespace-nowrap">Jumlah</th><th className="pb-3 font-medium text-center whitespace-nowrap">Status</th></tr></thead>
             <tbody>{myTx.slice(0, 5).map(t => (
               <tr key={t.id} className="border-b last:border-0">
-                <td className="py-3 text-gray-600">{formatTanggalPendek(t.created_at)}</td><td className="py-3 font-medium">{t.land_name}</td><td className="py-3 text-gray-600">{t.farmer_name}</td>
-                <td className="py-3 text-right">{formatCO2(t.carbon_volume)}</td><td className="py-3 text-right font-medium">{formatRupiah(t.amount)}</td>
-                <td className="py-3 text-center"><Badge className={`${getStatusColor(t.status)} text-xs`}>{translateStatus(t.status)}</Badge></td>
+                <td className="py-3 text-gray-600 whitespace-nowrap">{formatTanggalPendek(t.created_at)}</td><td className="py-3 font-medium whitespace-nowrap">{t.land_name}</td><td className="py-3 text-gray-600 whitespace-nowrap">{t.farmer_name}</td>
+                <td className="py-3 text-right whitespace-nowrap">{formatCO2(t.carbon_volume)}</td><td className="py-3 text-right font-medium whitespace-nowrap">{formatRupiah(t.amount)}</td>
+                <td className="py-3 text-center whitespace-nowrap"><Badge className={`${getStatusColor(t.status)} text-xs`}>{translateStatus(t.status)}</Badge></td>
               </tr>
             ))}</tbody>
           </table></div>

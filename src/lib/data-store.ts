@@ -65,6 +65,7 @@ interface DataState {
   updateUserStatus: (userId: string, status: User['status']) => void;
   updateUserProfile: (userId: string, name: string, phone: string) => void;
   updateFarmerProfile: (farmerId: string, address: string) => void;
+  updateCompanyProfile: (companyId: string, contactNumber: string, emailCompany: string, businessActivity: string, sustainabilityGoal: string) => void;
 
   // Farmer operations
   getFarmer: (userId: string) => Farmer | undefined;
@@ -79,6 +80,7 @@ interface DataState {
   getVerifiedLands: () => Land[];
   getLand: (id: string) => Land | undefined;
   addLand: (land: Omit<Land, 'id'> | Land) => void;
+  updateLand: (landId: string, updates: Partial<Land>) => void;
   updateMRVStatus: (landId: string, status: Land['mrv_status']) => void;
 
   // Transaction operations
@@ -142,6 +144,13 @@ export const useDataStore = create<DataState>()(
     set((state) => {
       const farmers = state.farmers.map(f => f.id === farmerId ? { ...f, address, updated_at: new Date().toISOString() } : f);
       return { farmers };
+    });
+  },
+
+  updateCompanyProfile: (companyId, contactNumber, emailCompany, businessActivity, sustainabilityGoal) => {
+    set((state) => {
+      const companies = state.companies.map(c => c.id === companyId ? { ...c, contact_number: contactNumber, email_company: emailCompany, business_activity: businessActivity, sustainability_goal: sustainabilityGoal, updated_at: new Date().toISOString() } : c);
+      return { companies };
     });
   },
 
@@ -261,6 +270,10 @@ export const useDataStore = create<DataState>()(
   addLand: (land) => set((state) => {
     const newLand = 'id' in land ? land as Land : { ...land, id: Math.random().toString(36).substring(7) } as Land;
     return { lands: [...state.lands, newLand] };
+  }),
+  updateLand: (landId, updates) => set((state) => {
+    const lands = state.lands.map(l => l.id === landId ? { ...l, ...updates, verification_status: 'pending' as const } : l);
+    return { lands };
   }),
   updateMRVStatus: (landId, status) => {
     set(state => {

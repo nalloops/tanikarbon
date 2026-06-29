@@ -84,7 +84,7 @@ export function Navbar() {
               <>
                 <DropdownMenu>
                   <DropdownMenuTrigger>
-                    <Button variant="outline" size="sm" className="gap-1.5 border-green-200 text-green-700 hover:bg-green-50">
+                    <Button size="sm" className="gap-1.5 bg-[#00A859] hover:bg-[#00A859]/90 text-white shadow-sm">
                       Daftar <ChevronDown className="w-3.5 h-3.5" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -144,13 +144,13 @@ export function Navbar() {
                   ) : (
                     <>
                       <Link href="/daftar/petani" onClick={() => setOpen(false)}>
-                        <Button variant="outline" className="w-full gap-2 mb-2"><Sprout className="w-4 h-4" />Daftar Petani</Button>
+                        <Button variant="outline" className="w-full gap-2 mb-2 border-green-200 text-green-700"><Sprout className="w-4 h-4" />Daftar Petani</Button>
                       </Link>
                       <Link href="/daftar/perusahaan" onClick={() => setOpen(false)}>
-                        <Button variant="outline" className="w-full gap-2 mb-2"><Building2 className="w-4 h-4" />Daftar Perusahaan</Button>
+                        <Button className="w-full gap-2 mb-2 bg-[#00A859] hover:bg-[#00A859]/90 text-white"><Building2 className="w-4 h-4" />Daftar Perusahaan</Button>
                       </Link>
                       <Link href="/masuk" onClick={() => setOpen(false)}>
-                        <Button className="w-full bg-green-600 hover:bg-green-700 text-white">Masuk</Button>
+                        <Button className="w-full bg-[#00A859] hover:bg-[#00A859]/90 text-white">Masuk</Button>
                       </Link>
                     </>
                   )}

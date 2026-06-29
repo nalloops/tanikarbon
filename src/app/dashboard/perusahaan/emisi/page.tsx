@@ -44,15 +44,15 @@ export default function EmisiPage() {
 
   const ScopeTable = ({ items, setItems }: { items: EmissionItem[]; setItems: (items: EmissionItem[]) => void }) => (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead><tr className="border-b text-left text-gray-500"><th className="pb-3 font-medium">Sumber Emisi</th><th className="pb-3 font-medium w-32">Kuantitas</th><th className="pb-3 font-medium">Satuan</th><th className="pb-3 font-medium text-right">Faktor</th><th className="pb-3 font-medium text-right">Total (tCO₂e)</th></tr></thead>
+      <table className="w-full text-sm min-w-[600px]">
+        <thead><tr className="border-b text-left text-gray-500"><th className="pb-3 font-medium whitespace-nowrap">Sumber Emisi</th><th className="pb-3 font-medium w-32 whitespace-nowrap">Kuantitas</th><th className="pb-3 font-medium whitespace-nowrap">Satuan</th><th className="pb-3 font-medium text-right whitespace-nowrap">Faktor</th><th className="pb-3 font-medium text-right whitespace-nowrap">Total (tCO₂e)</th></tr></thead>
         <tbody>{items.map((item, i) => (
           <tr key={i} className="border-b last:border-0">
-            <td className="py-3 font-medium text-gray-900">{item.source}</td>
+            <td className="py-3 font-medium text-gray-900 whitespace-nowrap">{item.source}</td>
             <td className="py-3"><Input type="number" value={item.quantity} onChange={(e) => updateQuantity(items, setItems, i, Number(e.target.value))} className="h-8 w-28" /></td>
-            <td className="py-3 text-gray-600">{item.unit}</td>
-            <td className="py-3 text-right text-gray-500">{item.factor}</td>
-            <td className="py-3 text-right font-medium text-red-600">{((item.quantity * item.factor) / 1000).toFixed(2)}</td>
+            <td className="py-3 text-gray-600 whitespace-nowrap">{item.unit}</td>
+            <td className="py-3 text-right text-gray-500 whitespace-nowrap">{item.factor}</td>
+            <td className="py-3 text-right font-medium text-red-600 whitespace-nowrap">{((item.quantity * item.factor) / 1000).toFixed(2)}</td>
           </tr>
         ))}</tbody>
       </table>
@@ -61,16 +61,16 @@ export default function EmisiPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <h1 className="text-2xl font-bold text-gray-900">Kalkulator Emisi Karbon</h1>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white gap-2" onClick={() => toast.success("Perhitungan emisi berhasil disimpan (simulasi)")}><Save className="w-4 h-4" />Simpan</Button>
+        <Button className="bg-blue-600 hover:bg-blue-700 text-white gap-2 w-full sm:w-auto" onClick={() => toast.success("Perhitungan emisi berhasil disimpan (simulasi)")}><Save className="w-4 h-4" />Simpan</Button>
       </div>
 
       <Tabs defaultValue="scope1">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="scope1">Scope 1 — Langsung</TabsTrigger>
-          <TabsTrigger value="scope2">Scope 2 — Energi</TabsTrigger>
-          <TabsTrigger value="scope3">Scope 3 — Rantai Pasok</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto p-1 gap-1">
+          <TabsTrigger value="scope1" className="py-2">Scope 1 — Langsung</TabsTrigger>
+          <TabsTrigger value="scope2" className="py-2">Scope 2 — Energi</TabsTrigger>
+          <TabsTrigger value="scope3" className="py-2">Scope 3 — Rantai Pasok</TabsTrigger>
         </TabsList>
         <TabsContent value="scope1"><Card className="border-gray-100 mt-4"><CardContent className="p-6"><ScopeTable items={scope1} setItems={setScope1} /></CardContent></Card></TabsContent>
         <TabsContent value="scope2"><Card className="border-gray-100 mt-4"><CardContent className="p-6"><ScopeTable items={scope2} setItems={setScope2} /></CardContent></Card></TabsContent>

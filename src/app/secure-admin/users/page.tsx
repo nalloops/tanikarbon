@@ -49,17 +49,17 @@ export default function UsersPage() {
       </Card>
       <Card className="border-gray-100">
         <CardContent className="p-0">
-          <div className="overflow-x-auto"><table className="w-full text-sm">
-            <thead><tr className="border-b text-left text-gray-500 bg-gray-50"><th className="p-4 font-medium">Nama</th><th className="p-4 font-medium">Email</th><th className="p-4 font-medium">Role</th><th className="p-4 font-medium">Status</th><th className="p-4 font-medium">Username</th><th className="p-4 font-medium">Terdaftar</th><th className="p-4 font-medium text-center">Aksi</th></tr></thead>
+          <div className="overflow-x-auto"><table className="w-full text-sm min-w-[800px]">
+            <thead><tr className="border-b text-left text-gray-500 bg-gray-50"><th className="p-4 font-medium whitespace-nowrap">Nama</th><th className="p-4 font-medium whitespace-nowrap">Email</th><th className="p-4 font-medium whitespace-nowrap">Role</th><th className="p-4 font-medium whitespace-nowrap">Status</th><th className="p-4 font-medium whitespace-nowrap">Username</th><th className="p-4 font-medium whitespace-nowrap">Terdaftar</th><th className="p-4 font-medium text-center whitespace-nowrap">Aksi</th></tr></thead>
             <tbody>{filtered.map(u => (
               <tr key={u.id} className="border-b last:border-0 hover:bg-gray-50">
-                <td className="p-4 font-medium text-gray-900">{u.name}</td>
-                <td className="p-4 text-gray-600">{u.email}</td>
-                <td className="p-4"><Badge className={`${roleBadge(u.role)} text-xs`}>{u.role}</Badge></td>
-                <td className="p-4"><Badge className={`${getStatusColor(u.status)} text-xs`}>{translateStatus(u.status)}</Badge></td>
-                <td className="p-4 text-gray-600 font-mono text-xs">{u.username || "—"}</td>
-                <td className="p-4 text-gray-500 text-xs">{formatTanggal(u.created_at)}</td>
-                <td className="p-4 text-center">
+                <td className="p-4 font-medium text-gray-900 whitespace-nowrap">{u.name}</td>
+                <td className="p-4 text-gray-600 whitespace-nowrap">{u.email}</td>
+                <td className="p-4 whitespace-nowrap"><Badge className={`${roleBadge(u.role)} text-xs`}>{u.role}</Badge></td>
+                <td className="p-4 whitespace-nowrap"><Badge className={`${getStatusColor(u.status)} text-xs`}>{translateStatus(u.status)}</Badge></td>
+                <td className="p-4 text-gray-600 font-mono text-xs whitespace-nowrap">{u.username || "—"}</td>
+                <td className="p-4 text-gray-500 text-xs whitespace-nowrap">{formatTanggal(u.created_at)}</td>
+                <td className="p-4 text-center whitespace-nowrap">
                   <div className="flex items-center justify-center gap-1">
                     <Button size="sm" variant="ghost" onClick={() => setSelected(u)}><Eye className="w-4 h-4" /></Button>
                     {u.role !== "admin" && u.status === "verified" && (

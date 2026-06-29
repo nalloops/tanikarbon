@@ -121,6 +121,20 @@ export interface AuditLog {
   created_at: string;
 }
 
+export interface Product {
+  id: string;
+  farmer_id: string;
+  farmer_name?: string;
+  name: string;
+  description: string;
+  price: number;
+  stock: number;
+  unit: string;
+  image_url?: string;
+  category: string;
+  created_at: string;
+}
+
 // Form types
 export interface FarmerRegistrationData {
   name: string;
