@@ -1,50 +1,63 @@
-'use client';
+import { Leaf, Mail, Phone, MapPin } from "lucide-react";
+import Link from "next/link";
 
-import { Leaf } from 'lucide-react';
-import { usePathname } from 'next/navigation';
-
-export default function Footer() {
-  const pathname = usePathname();
-
-  // Jangan tampilkan footer di halaman dashboard atau admin
-  if (pathname.startsWith('/dashboard') || pathname.startsWith('/secure-admin')) {
-    return null;
-  }
-
+export function Footer() {
   return (
-    <footer className="w-full border-t bg-gray-50 py-12">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="md:col-span-2 space-y-4">
+    <footer className="bg-gray-900 text-gray-300">
+      <div className="h-1 bg-gradient-to-r from-green-500 via-emerald-400 to-teal-500" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+          {/* About */}
+          <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <Leaf className="h-6 w-6 text-green-600" />
-              <span className="text-xl font-bold text-gray-900 tracking-tight">
-                Tani<span className="text-green-600">Karbon</span>
-              </span>
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center">
+                <Leaf className="w-4 h-4 text-white" />
+              </div>
+              <span className="text-lg font-bold text-white">Tani<span className="text-green-400">Karbon</span></span>
             </div>
-            <p className="text-sm text-gray-500 max-w-sm">
-              Platform carbon trading terdepan yang menghubungkan perusahaan dengan petani lokal untuk mewujudkan masa depan yang lebih hijau dan berkelanjutan.
+            <p className="text-sm leading-relaxed text-gray-400">
+              Platform carbon trading yang menghubungkan perusahaan penghasil emisi karbon dengan petani dan pemilik lahan hijau di Indonesia.
             </p>
           </div>
+
+          {/* Layanan */}
           <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-gray-900">Perusahaan</h4>
-            <ul className="space-y-2 text-sm text-gray-500">
-              <li>Tentang Kami</li>
-              <li>Karir</li>
-              <li>Hubungi Kami</li>
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider">Layanan</h3>
+            <ul className="space-y-2.5 text-sm">
+              <li><Link href="/#tentang" className="hover:text-green-400 transition-colors">Marketplace Karbon</Link></li>
+              <li><Link href="/#cara-kerja" className="hover:text-green-400 transition-colors">Verifikasi MRV</Link></li>
+              <li><Link href="/#marketplace" className="hover:text-green-400 transition-colors">Sertifikat Karbon</Link></li>
+              <li><Link href="/#cara-kerja" className="hover:text-green-400 transition-colors">Kalkulator Emisi</Link></li>
             </ul>
           </div>
+
+          {/* Bantuan */}
           <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-gray-900">Legal</h4>
-            <ul className="space-y-2 text-sm text-gray-500">
-              <li>Syarat & Ketentuan</li>
-              <li>Kebijakan Privasi</li>
-              <li>Keamanan</li>
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider">Bantuan</h3>
+            <ul className="space-y-2.5 text-sm">
+              <li><Link href="/#cara-kerja" className="hover:text-green-400 transition-colors">Cara Kerja</Link></li>
+              <li><Link href="/" className="hover:text-green-400 transition-colors">FAQ</Link></li>
+              <li><Link href="/" className="hover:text-green-400 transition-colors">Syarat & Ketentuan</Link></li>
+              <li><Link href="/" className="hover:text-green-400 transition-colors">Kebijakan Privasi</Link></li>
+            </ul>
+          </div>
+
+          {/* Kontak */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider">Kontak</h3>
+            <ul className="space-y-2.5 text-sm">
+              <li className="flex items-center gap-2"><Mail className="w-4 h-4 text-green-400" /> info@tanikarbon.id</li>
+              <li className="flex items-center gap-2"><Phone className="w-4 h-4 text-green-400" /> +62 21 1234 5678</li>
+              <li className="flex items-start gap-2"><MapPin className="w-4 h-4 text-green-400 mt-0.5" /> Jakarta Selatan, Indonesia</li>
             </ul>
           </div>
         </div>
-        <div className="mt-12 border-t pt-8 text-center text-sm text-gray-500">
-          <p>&copy; {new Date().getFullYear()} TaniKarbon. All rights reserved.</p>
+
+        <div className="mt-12 pt-8 border-t border-gray-800">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-xs text-gray-500">&copy; 2026 TaniKarbon. Semua hak dilindungi.</p>
+            <p className="text-xs text-gray-500">Dibuat untuk masa depan yang lebih hijau 🌱</p>
+          </div>
         </div>
       </div>
     </footer>

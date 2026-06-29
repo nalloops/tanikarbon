@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useDataStore } from '@/store/useDataStore';
 import { toast } from 'sonner';
 
@@ -107,9 +108,33 @@ export default function VerificationPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
-                            <Button size="sm" variant="outline" title="Lihat Dokumen">
-                              <Eye className="h-4 w-4" />
-                            </Button>
+                            <Dialog>
+                              <DialogTrigger render={
+                                <Button size="sm" variant="outline" title="Lihat Dokumen">
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                              } />
+                              <DialogContent className="sm:max-w-[425px]">
+                                <DialogHeader>
+                                  <DialogTitle>Detail Pendaftar</DialogTitle>
+                                  <DialogDescription>
+                                    Informasi dokumen dan profil pengguna.
+                                  </DialogDescription>
+                                </DialogHeader>
+                                <div className="py-4 space-y-3 text-sm">
+                                  <div className="grid grid-cols-3 gap-2"><span className="text-gray-500">Nama/Entitas</span><span className="col-span-2 font-medium">{entityName}</span></div>
+                                  <div className="grid grid-cols-3 gap-2"><span className="text-gray-500">Email</span><span className="col-span-2">{user.email}</span></div>
+                                  <div className="grid grid-cols-3 gap-2"><span className="text-gray-500">Tipe Akun</span><span className="col-span-2">{isPetani ? 'Petani' : 'Perusahaan'}</span></div>
+                                  <div className="grid grid-cols-3 gap-2"><span className="text-gray-500">Tanggal Daftar</span><span className="col-span-2">{new Date(user.created_at).toLocaleDateString('id-ID')}</span></div>
+                                  <div className="mt-4 p-3 bg-gray-50 border rounded flex items-center justify-between">
+                                    <div className="flex items-center gap-2 text-gray-700">
+                                      <FileText className="h-4 w-4" /> Dokumen Pendukung
+                                    </div>
+                                    <Button size="sm" variant="secondary">Unduh PDF</Button>
+                                  </div>
+                                </div>
+                              </DialogContent>
+                            </Dialog>
                             <Button 
                               size="sm" 
                               className="bg-green-600 hover:bg-green-700 text-white"

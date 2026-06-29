@@ -1,31 +1,21 @@
-import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import './globals.css';
-import Navbar from '@/components/layout/navbar';
-import Footer from '@/components/layout/footer';
-import { Toaster } from '@/components/ui/sonner';
-
-const inter = Inter({ subsets: ['latin'] });
+import type { Metadata } from "next";
+import "./globals.css";
+import { Toaster } from "@/components/ui/sonner";
+import { DataInitializer } from "@/components/data-initializer";
 
 export const metadata: Metadata = {
-  title: 'TaniKarbon | Platform Carbon Trading',
-  description: 'Platform carbon trading climate-tech yang menghubungkan perusahaan dengan petani',
+  title: "TaniKarbon - Platform Carbon Trading Indonesia",
+  description: "Platform carbon trading yang menghubungkan perusahaan penghasil emisi karbon dengan petani dan pemilik lahan hijau di Indonesia. Solusi keberlanjutan untuk masa depan yang lebih hijau.",
+  keywords: ["carbon trading", "karbon", "petani", "emisi", "keberlanjutan", "net-zero", "Indonesia"],
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
-      <body className={`${inter.className} min-h-screen flex flex-col`}>
-        <Navbar />
-        <main className="flex-1">
-          {children}
-        </main>
-        <Footer />
-        <Toaster position="top-right" richColors />
+    <html lang="id" suppressHydrationWarning>
+      <body className="min-h-screen antialiased">
+        <DataInitializer />
+        {children}
+        <Toaster position="top-right" richColors closeButton />
       </body>
     </html>
   );

@@ -155,7 +155,7 @@ export default function RegisterCompanyPage() {
                 </div>
               </div>
 
-              <Button className="w-full h-12 text-md bg-indigo-600 hover:bg-indigo-700 mt-4" type="submit" disabled={isLoading}>
+              <Button className="w-full h-12 text-md text-white bg-indigo-600 hover:bg-indigo-700 mt-4" type="submit" disabled={isLoading}>
                 {isLoading ? 'Mengirim Data...' : 'Kirim Pendaftaran'}
               </Button>
             </form>

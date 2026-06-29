@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDataStore } from '@/store/useDataStore';
 import { useAuthStore } from '@/store/useAuthStore';
-import Navbar from '@/components/layout/navbar';
+import { Navbar } from '@/components/layout/navbar';
 import { toast } from 'sonner';
 
 export default function MarketplacePage() {
