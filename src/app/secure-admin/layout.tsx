@@ -3,21 +3,20 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { Leaf, LayoutDashboard, UserCheck, Users, Receipt, ClipboardCheck, Award, ShieldAlert, FileText, LogOut, Menu } from "lucide-react";
+import { Leaf, LayoutDashboard, Users, Receipt, FileText, LogOut, Menu, Home, CheckCircle2, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { useAuthStore } from "@/lib/auth-store";
 
 const MENU = [
-  { label: "Ringkasan", href: "/secure-admin", icon: LayoutDashboard },
-  { label: "Verifikasi", href: "/secure-admin/verifikasi", icon: UserCheck },
-  { label: "Manajemen User", href: "/secure-admin/users", icon: Users },
-  { label: "Transaksi", href: "/secure-admin/transaksi", icon: Receipt },
-  { label: "MRV", href: "/secure-admin/mrv", icon: ClipboardCheck },
-  { label: "Sertifikat", href: "/secure-admin/sertifikat", icon: Award },
-  { label: "Risk Monitor", href: "/secure-admin/risk", icon: ShieldAlert },
-  { label: "Audit Log", href: "/secure-admin/audit", icon: FileText },
+  { href: "/secure-admin", label: "Dashboard", icon: Home },
+  { href: "/secure-admin/verifikasi", label: "Verifikasi Pendaftaran", icon: CheckCircle2 },
+  { href: "/secure-admin/mrv", label: "Persetujuan MRV", icon: LayoutDashboard },
+  { href: "/secure-admin/sertifikat", label: "Persetujuan Sertifikat", icon: FileText },
+  { href: "/secure-admin/users", label: "Manajemen Pengguna", icon: Users },
+  { href: "/secure-admin/transaksi", label: "Transaksi", icon: Receipt },
+  { href: "/secure-admin/pengaturan", label: "Pengaturan Platform", icon: Settings },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

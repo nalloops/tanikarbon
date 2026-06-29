@@ -70,23 +70,6 @@ export default function AdminDashboardPage() {
         </div></CardContent>
       </Card>
 
-      <Card className="border-gray-100">
-        <CardHeader><CardTitle className="text-lg">Aktivitas Terbaru</CardTitle></CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {auditLogs.slice(-5).reverse().map(log => (
-              <div key={log.id} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                <div className="w-2 h-2 rounded-full bg-green-400 mt-2 flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900">{log.action}</p>
-                  <p className="text-xs text-gray-500">{log.target} • {log.details}</p>
-                </div>
-                <span className="text-xs text-gray-400 flex-shrink-0">{formatTanggalPendek(log.created_at)}</span>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

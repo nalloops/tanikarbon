@@ -48,7 +48,7 @@ export function Navbar() {
             <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
               <Leaf className="w-5 h-5 text-white" />
             </div>
-            <span className="text-xl font-bold text-gray-900">Tani<span className="text-green-600">Karbon</span></span>
+            <span className="text-xl font-bold text-gray-900">Tani<span className="text-[#216F71]">Karbon</span></span>
           </Link>
 
           {/* Desktop Nav */}
@@ -98,7 +98,7 @@ export function Navbar() {
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Link href="/masuk">
-                  <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white shadow-sm">
+                  <Button size="sm" className="bg-[#00A859] hover:bg-[#00A859]/90 text-white shadow-sm">
                     Masuk
                   </Button>
                 </Link>

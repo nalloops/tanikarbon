@@ -10,7 +10,7 @@ import { formatCO2, formatArea, getStatusColor, translateStatus } from "@/lib/ut
 import { toast } from "sonner";
 
 export default function MRVPage() {
-  const { lands } = useDataStore();
+  const { lands, updateMRVStatus } = useDataStore();
 
   const statusCount = { pending: lands.filter(l => l.mrv_status === "belum_dimulai").length, in_progress: lands.filter(l => l.mrv_status === "sedang_berjalan").length, verified: lands.filter(l => l.mrv_status === "selesai").length, failed: lands.filter(l => l.mrv_status === "gagal").length };
 
@@ -46,8 +46,13 @@ export default function MRVPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  {l.mrv_status === "belum_dimulai" && <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white gap-1 text-xs" onClick={() => toast.info("MRV dimulai (simulasi)")}><Play className="w-3 h-3" />Mulai MRV</Button>}
-                  {l.mrv_status === "sedang_berjalan" && <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white gap-1 text-xs" onClick={() => toast.success("MRV selesai (simulasi)")}><CheckCircle2 className="w-3 h-3" />Selesaikan</Button>}
+                  {l.mrv_status === "belum_dimulai" && <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white gap-1 text-xs" onClick={() => updateMRVStatus(l.id, "sedang_berjalan")}><Play className="w-3 h-3" />Mulai MRV</Button>}
+                  {l.mrv_status === "sedang_berjalan" && (
+                    <>
+                      <Button size="sm" variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 gap-1 text-xs" onClick={() => { updateMRVStatus(l.id, "gagal"); toast.error("Aktivitas MRV ditolak."); }}>Tolak</Button>
+                      <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white gap-1 text-xs" onClick={() => { updateMRVStatus(l.id, "selesai"); toast.success("MRV disetujui (Selesai)."); }}><CheckCircle2 className="w-3 h-3" />ACC</Button>
+                    </>
+                  )}
                 </div>
               </div>
             ))}

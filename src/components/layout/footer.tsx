@@ -2,14 +2,18 @@ import { Leaf, Mail, Phone, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useAuthStore } from "@/lib/auth-store";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 export function Footer() {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, currentUser } = useAuthStore();
+
+  const router = useRouter();
 
   const handleGuardedLink = (e: React.MouseEvent, href: string) => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || currentUser?.role !== "perusahaan") {
       e.preventDefault();
-      toast.error("Akses Ditolak", { description: "Silakan login terlebih dahulu untuk mengakses layanan ini." });
+      toast.error("Akses Ditolak", { description: "Fitur ini hanya dapat diakses oleh pihak Perusahaan. Silakan login atau buat akun perusahaan terlebih dahulu" });
+      router.push("/masuk");
     }
   };
 
@@ -24,7 +28,7 @@ export function Footer() {
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center">
                 <Leaf className="w-4 h-4 text-white" />
               </div>
-              <span className="text-lg font-bold text-white">Tani<span className="text-green-400">Karbon</span></span>
+              <span className="text-lg font-bold text-white">Tani<span className="text-[#216F71]">Karbon</span></span>
             </div>
             <p className="text-sm leading-relaxed text-gray-400">
               Platform carbon trading yang menghubungkan perusahaan penghasil emisi karbon dengan petani dan pemilik lahan hijau di Indonesia.
@@ -47,9 +51,9 @@ export function Footer() {
             <h3 className="text-sm font-semibold text-white uppercase tracking-wider">Bantuan</h3>
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/#cara-kerja" className="hover:text-green-400 transition-colors">Cara Kerja</Link></li>
-              <li><Link href="/" className="hover:text-green-400 transition-colors">FAQ</Link></li>
-              <li><Link href="/" className="hover:text-green-400 transition-colors">Syarat & Ketentuan</Link></li>
-              <li><Link href="/" className="hover:text-green-400 transition-colors">Kebijakan Privasi</Link></li>
+              <li><Link href="/faq" className="hover:text-green-400 transition-colors">FAQ</Link></li>
+              <li><Link href="/syarat-ketentuan" className="hover:text-green-400 transition-colors">Syarat & Ketentuan</Link></li>
+              <li><Link href="/kebijakan-privasi" className="hover:text-green-400 transition-colors">Kebijakan Privasi</Link></li>
             </ul>
           </div>
 

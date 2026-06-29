@@ -410,7 +410,7 @@ export const MOCK_CERTIFICATES: Certificate[] = [
     farmer_name: 'Budi Santoso',
     serial_number: 'TK-CERT-2026-A1B2C3D4',
     volume: 22.9,
-    status: 'active',
+    status: 'locked',
     issued_at: '2026-01-20T08:00:00Z',
   },
   {
@@ -423,7 +423,7 @@ export const MOCK_CERTIFICATES: Certificate[] = [
     farmer_name: 'Siti Rahayu',
     serial_number: 'TK-CERT-2026-E5F6G7H8',
     volume: 60.25,
-    status: 'active',
+    status: 'locked',
     issued_at: '2026-02-25T08:00:00Z',
   },
   {
@@ -436,7 +436,7 @@ export const MOCK_CERTIFICATES: Certificate[] = [
     farmer_name: 'Ahmad Wijaya',
     serial_number: 'TK-CERT-2026-I9J0K1L2',
     volume: 26.0,
-    status: 'active',
+    status: 'locked',
     issued_at: '2026-03-15T08:00:00Z',
   },
 ];

@@ -6,8 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/lib/auth-store";
 import { useDataStore } from "@/lib/data-store";
 import { formatRupiah, formatCO2, formatTanggalPendek, getStatusColor, translateStatus } from "@/lib/utils";
-import { MONTHLY_INCOME_DATA } from "@/lib/mock-data";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 export default function PendapatanPage() {
   const { currentUser } = useAuthStore();
@@ -15,41 +13,49 @@ export default function PendapatanPage() {
   const farmer = farmers.find(f => f.user_id === currentUser?.id);
   const myLands = farmer ? lands.filter(l => l.farmer_id === farmer.id) : [];
   const myTx = transactions.filter(t => myLands.some(l => l.id === t.land_id));
-  const completed = myTx.filter(t => t.status === "completed");
-  const totalIncome = completed.reduce((s, t) => s + t.amount, 0);
-  const held = myTx.filter(t => t.escrow_status === "held").reduce((s, t) => s + t.amount, 0);
-  const released = myTx.filter(t => t.escrow_status === "released").reduce((s, t) => s + t.amount, 0);
+  const completed = myTx.filter(t => t.status === "completed" || t.status === "processing");
+  const totalGrossIncome = completed.reduce((s, t) => s + t.amount, 0);
+  
+  // Perhitungan Hak Petani (60% dari Gross)
+  const hakPetaniAwal = totalGrossIncome * 0.40; // 40% Cair di Muka
+  const hakPetaniEscrow = totalGrossIncome * 0.20; // 20% Escrow (6 Bulan)
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Pendapatan</h1>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { title: "Total Pendapatan", value: formatRupiah(totalIncome), icon: Wallet, color: "text-green-600 bg-green-100" },
-          { title: "Bulan Ini", value: formatRupiah(MONTHLY_INCOME_DATA[MONTHLY_INCOME_DATA.length - 1]?.value || 0), icon: TrendingUp, color: "text-blue-600 bg-blue-100" },
-          { title: "Escrow Ditahan", value: formatRupiah(held), icon: Lock, color: "text-amber-600 bg-amber-100" },
-          { title: "Dana Dicairkan", value: formatRupiah(released), icon: CheckCircle2, color: "text-emerald-600 bg-emerald-100" },
-        ].map(s => (
-          <Card key={s.title} className="border-gray-100"><CardContent className="p-5">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${s.color}`}><s.icon className="w-5 h-5" /></div>
-            <p className="text-sm text-gray-500">{s.title}</p><p className="text-xl font-bold text-gray-900 mt-1">{s.value}</p>
-          </CardContent></Card>
-        ))}
+      <h1 className="text-2xl font-bold text-gray-900">Pendapatan Lahan</h1>
+      
+      {/* Ringkasan Skema Pencairan */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Card className="border-green-100 bg-green-50/50">
+          <CardContent className="p-6">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-green-100 text-green-700">
+                <Wallet className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-green-800">Dana Dicairkan di Muka (40%)</p>
+                <p className="text-3xl font-bold text-green-900 mt-2">{formatRupiah(hakPetaniAwal)}</p>
+                <p className="text-xs text-green-700 mt-2">Tersedia dan dapat ditarik ke rekening Anda saat ini.</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card className="border-amber-100 bg-amber-50/50">
+          <CardContent className="p-6">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-amber-100 text-amber-700">
+                <Lock className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-amber-800">Dana Escrow / Ditahan (20%)</p>
+                <p className="text-3xl font-bold text-amber-900 mt-2">{formatRupiah(hakPetaniEscrow)}</p>
+                <p className="text-xs text-amber-700 mt-2">Dicairkan estimasi 6 bulan setelah tahap verifikasi tanaman selesai.</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-      <Card className="border-gray-100">
-        <CardHeader><CardTitle className="text-lg">Pendapatan per Bulan</CardTitle></CardHeader>
-        <CardContent><div className="h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={MONTHLY_INCOME_DATA}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-              <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `${(v / 1000000).toFixed(0)}jt`} />
-              <Tooltip formatter={(v: any) => [formatRupiah(v), "Pendapatan"]} />
-              <Bar dataKey="value" fill="#16A34A" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div></CardContent>
-      </Card>
       <Card className="border-gray-100">
         <CardHeader><CardTitle className="text-lg">Riwayat Transaksi</CardTitle></CardHeader>
         <CardContent>{myTx.length === 0 ? (

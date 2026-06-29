@@ -24,17 +24,25 @@ export default function MarketplacePage() {
   const [search, setSearch] = useState("");
   const [filterCommodity, setFilterCommodity] = useState("all");
   const [filterLocation, setFilterLocation] = useState("all");
+  const [activeTab, setActiveTab] = useState<"all" | "organik">("all");
   const [selectedLand, setSelectedLand] = useState<Land | null>(null);
   const [buyLand, setBuyLand] = useState<Land | null>(null);
   const [buyVolume, setBuyVolume] = useState("");
 
   const commodities = [...new Set(allLands.map(l => l.commodity))];
-  const locations = [...new Set(allLands.map(l => l.location))];
+  
+  // Extract provinces from locations (assuming format "City, Province")
+  const provinces = [...new Set(allLands.map(l => l.location.split(', ')[1] || l.location))];
 
   const filtered = allLands.filter(l => {
     if (search && !l.name.toLowerCase().includes(search.toLowerCase()) && !l.farmer_name?.toLowerCase().includes(search.toLowerCase())) return false;
     if (filterCommodity !== "all" && l.commodity !== filterCommodity) return false;
-    if (filterLocation !== "all" && l.location !== filterLocation) return false;
+    
+    const landProvince = l.location.split(', ')[1] || l.location;
+    if (filterLocation !== "all" && landProvince !== filterLocation) return false;
+    
+    if (activeTab === "organik" && l.method.toLowerCase() !== "organik") return false;
+    
     return true;
   });
 
@@ -53,8 +61,24 @@ export default function MarketplacePage() {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Marketplace Carbon Credit</h1>
+    <div className="space-y-6 animate-fade-in">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 className="text-2xl font-bold text-gray-900">Marketplace Carbon Credit</h1>
+        <div className="flex bg-white rounded-lg p-1 border shadow-sm">
+          <button 
+            className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${activeTab === 'all' ? 'bg-gray-100 text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}
+            onClick={() => setActiveTab('all')}
+          >
+            Semua Produk
+          </button>
+          <button 
+            className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors flex items-center gap-1.5 ${activeTab === 'organik' ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:text-green-700'}`}
+            onClick={() => setActiveTab('organik')}
+          >
+            <Sparkles className="w-4 h-4"/> Produk Organik
+          </button>
+        </div>
+      </div>
 
       {/* AI Recommendation */}
       <Card className="border-purple-200 bg-gradient-to-r from-purple-50 to-indigo-50">
@@ -79,8 +103,24 @@ export default function MarketplacePage() {
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" /><Input placeholder="Cari lahan atau petani..." className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-            <Select value={filterLocation} onValueChange={(v) => setFilterLocation(v || "")}><SelectTrigger className="w-full sm:w-[180px]"><SelectValue placeholder="Lokasi" /></SelectTrigger><SelectContent><SelectItem value="all">Semua Lokasi</SelectItem><SelectItem value="Sumatera">Sumatera</SelectItem><SelectItem value="Jawa">Jawa</SelectItem><SelectItem value="Kalimantan">Kalimantan</SelectItem></SelectContent></Select>
-            <Select value={filterCommodity} onValueChange={(v) => setFilterCommodity(v || "")}><SelectTrigger className="w-full sm:w-[180px]"><SelectValue placeholder="Komoditas" /></SelectTrigger><SelectContent><SelectItem value="all">Semua Komoditas</SelectItem><SelectItem value="Kopi">Kopi</SelectItem><SelectItem value="Karet">Karet</SelectItem><SelectItem value="Sawit">Sawit</SelectItem></SelectContent></Select>
+            <Select value={filterLocation} onValueChange={(v) => setFilterLocation(v || "")}>
+              <SelectTrigger className="w-full sm:w-[220px]"><SelectValue placeholder="Lokasi (Provinsi)" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Provinsi</SelectItem>
+                {provinces.map(prov => (
+                  <SelectItem key={prov} value={prov}>{prov}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={filterCommodity} onValueChange={(v) => setFilterCommodity(v || "")}>
+              <SelectTrigger className="w-full sm:w-[180px]"><SelectValue placeholder="Komoditas" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Komoditas</SelectItem>
+                {commodities.map(com => (
+                  <SelectItem key={com} value={com}>{com}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </CardContent>
       </Card>

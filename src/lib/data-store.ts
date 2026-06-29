@@ -7,7 +7,7 @@ import { persist, StateStorage, createJSONStorage } from 'zustand/middleware';
 import { supabase } from './supabase';
 import {
   User, Farmer, Company, Land, Transaction, Certificate,
-  VerificationLog, AuditLog, FarmerRegistrationData, CompanyRegistrationData
+  VerificationLog, AuditLog, FarmerRegistrationData, CompanyRegistrationData, CertificateStatus
 } from './types';
 import {
   MOCK_USERS, MOCK_FARMERS, MOCK_COMPANIES, MOCK_LANDS,
@@ -63,6 +63,8 @@ interface DataState {
   getUserByEmail: (email: string) => User | undefined;
   getPendingUsers: () => User[];
   updateUserStatus: (userId: string, status: User['status']) => void;
+  updateUserProfile: (userId: string, name: string, phone: string) => void;
+  updateFarmerProfile: (farmerId: string, address: string) => void;
 
   // Farmer operations
   getFarmer: (userId: string) => Farmer | undefined;
@@ -77,6 +79,7 @@ interface DataState {
   getVerifiedLands: () => Land[];
   getLand: (id: string) => Land | undefined;
   addLand: (land: Omit<Land, 'id'> | Land) => void;
+  updateMRVStatus: (landId: string, status: Land['mrv_status']) => void;
 
   // Transaction operations
   getTransactionsByCompany: (companyId: string) => Transaction[];
@@ -86,6 +89,9 @@ interface DataState {
   // Certificate operations
   getCertificatesByCompany: (companyId: string) => Certificate[];
   getCertificatesByFarmer: (farmerId: string) => Certificate[];
+  getCertificate: (certId: string) => Certificate | undefined;
+  requestCertificateUnlock: (certId: string, reason: string) => void;
+  unlockCertificate: (certId: string, status: CertificateStatus) => void;
 
   // Admin operations
   approveUser: (userId: string, adminId: string, note: string) => { username: string; tempPassword: string };
@@ -119,9 +125,23 @@ export const useDataStore = create<DataState>()(
   getPendingUsers: () => get().users.filter(u => u.status === 'pending'),
 
   updateUserStatus: (userId, status) => {
-    set(state => {
+    set((state) => {
       const users = state.users.map(u => u.id === userId ? { ...u, status, updated_at: new Date().toISOString() } : u);
       return { users };
+    });
+  },
+
+  updateUserProfile: (userId, name, phone) => {
+    set((state) => {
+      const users = state.users.map(u => u.id === userId ? { ...u, name, phone, updated_at: new Date().toISOString() } : u);
+      return { users };
+    });
+  },
+
+  updateFarmerProfile: (farmerId, address) => {
+    set((state) => {
+      const farmers = state.farmers.map(f => f.id === farmerId ? { ...f, address, updated_at: new Date().toISOString() } : f);
+      return { farmers };
     });
   },
 
@@ -242,6 +262,12 @@ export const useDataStore = create<DataState>()(
     const newLand = 'id' in land ? land as Land : { ...land, id: Math.random().toString(36).substring(7) } as Land;
     return { lands: [...state.lands, newLand] };
   }),
+  updateMRVStatus: (landId, status) => {
+    set(state => {
+      const lands = state.lands.map(l => l.id === landId ? { ...l, mrv_status: status } : l);
+      return { lands };
+    });
+  },
 
   getTransactionsByCompany: (companyId) => get().transactions.filter(t => t.company_id === companyId),
   getTransactionsByLand: (landId) => get().transactions.filter(t => t.land_id === landId),
@@ -275,6 +301,19 @@ export const useDataStore = create<DataState>()(
 
   getCertificatesByCompany: (companyId) => get().certificates.filter(c => c.company_id === companyId),
   getCertificatesByFarmer: (farmerId) => get().certificates.filter(c => c.farmer_id === farmerId),
+  getCertificate: (certId) => get().certificates.find(c => c.id === certId),
+  requestCertificateUnlock: (certId, reason) => {
+    set(state => {
+      const certificates = state.certificates.map(c => c.id === certId ? { ...c, status: 'pending_unlock' as const } : c);
+      return { certificates };
+    });
+  },
+  unlockCertificate: (certId, status) => {
+    set(state => {
+      const certificates = state.certificates.map(c => c.id === certId ? { ...c, status } : c);
+      return { certificates };
+    });
+  },
 
   approveUser: (userId, adminId, note) => {
     const user = get().users.find(u => u.id === userId);

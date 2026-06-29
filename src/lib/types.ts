@@ -8,7 +8,7 @@ export type VerificationStatus = 'pending' | 'verified' | 'rejected';
 export type TransactionStatus = 'pending' | 'processing' | 'completed' | 'cancelled';
 export type EscrowStatus = 'held' | 'released' | 'refunded';
 export type MRVStatus = 'belum_dimulai' | 'sedang_berjalan' | 'selesai' | 'gagal';
-export type CertificateStatus = 'active' | 'claimed' | 'expired' | 'revoked';
+export type CertificateStatus = 'active' | 'claimed' | 'expired' | 'revoked' | 'locked' | 'pending_unlock' | 'unlocked';
 export type AdminAction = 'approve' | 'reject' | 'suspend' | 'activate';
 
 export interface User {

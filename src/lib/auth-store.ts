@@ -20,6 +20,7 @@ interface AuthState {
   logout: () => void;
   register: (userData: Partial<User>) => { success: boolean; error?: string };
   changePassword: (newPassword: string) => { success: boolean; error?: string };
+  updateCurrentUser: (userData: Partial<User>) => void;
   
   // Helpers
   hasRole: (role: UserRole) => boolean;
@@ -109,6 +110,13 @@ export const useAuthStore = create<AuthState>()(
         set({ currentUser: { ...currentUser, first_login: false, password_hash: simpleHash(newPassword) } });
         
         return { success: true };
+      },
+
+      updateCurrentUser: (userData: Partial<User>) => {
+        const { currentUser } = get();
+        if (currentUser) {
+          set({ currentUser: { ...currentUser, ...userData } });
+        }
       },
 
       hasRole: (role: UserRole) => {

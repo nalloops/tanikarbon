@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import { MapPin, Leaf, Wallet, TrendingUp, FileEdit, Upload, Play } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -118,16 +118,17 @@ export default function PetaniDashboardPage() {
       </Card>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Button variant="outline" className="h-auto py-4 gap-2 border-gray-200 hover:border-green-200 hover:bg-green-50" onClick={() => toast.info("Fitur edit profil akan segera tersedia")}>
-          <FileEdit className="w-5 h-5 text-green-600" /><span>Edit Profil</span>
-        </Button>
-        <Button variant="outline" className="h-auto py-4 gap-2 border-gray-200 hover:border-green-200 hover:bg-green-50" onClick={() => toast.info("Fitur unggah dokumen akan segera tersedia")}>
-          <Upload className="w-5 h-5 text-blue-600" /><span>Unggah Dokumen</span>
-        </Button>
-        <Button variant="outline" className="h-auto py-4 gap-2 border-gray-200 hover:border-green-200 hover:bg-green-50" onClick={() => toast.info("Monitoring MRV akan segera dimulai")}>
-          <Play className="w-5 h-5 text-purple-600" /><span>Mulai Monitoring</span>
-        </Button>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Link href="/dashboard/petani/profil">
+          <Button variant="outline" className="w-full h-auto py-4 gap-2 border-gray-200 hover:border-green-200 hover:bg-green-50">
+            <FileEdit className="w-5 h-5 text-green-600" /><span>Edit Profil</span>
+          </Button>
+        </Link>
+        <Link href="/dashboard/petani/mrv">
+          <Button variant="outline" className="w-full h-auto py-4 gap-2 border-gray-200 hover:border-green-200 hover:bg-green-50">
+            <Play className="w-5 h-5 text-purple-600" /><span>Mulai Monitoring</span>
+          </Button>
+        </Link>
       </div>
     </div>
   );
